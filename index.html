@@ -3595,7 +3595,7 @@
       me: {
         name: trimText(raw.me && raw.me.name).slice(0, 20) || base.me.name,
         avatar: (raw.me && typeof raw.me.avatar === 'string' && raw.me.avatar) ? raw.me.avatar.slice(0, 8) : base.me.avatar,
-        status: (raw.me && typeof raw.me.status === 'string') ? raw.me.status.slice(0, 40) : base.me.status
+        status: (raw.me && typeof raw.me.status === 'string' && raw.me.status !== '매일매일, 한 걸음씩') ? raw.me.status.slice(0, 40) : base.me.status
       },
       checkins: {},
       points: 0,
