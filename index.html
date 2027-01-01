@@ -647,6 +647,12 @@
   .find-pw-who{margin:0 2px 12px;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.5}
   .find-pw-who[hidden]{display:none}
   .find-back{margin-top:9px;width:100%}
+  .otp-sent{margin:0 2px 12px;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.5}
+  .otp-sent[hidden]{display:none}
+  .otp-resend{margin-top:8px;width:100%}
+  .otp-resend[disabled]{opacity:.55;cursor:default}
+  .otp-note{margin:10px 2px 0;font-size:11px;color:#A2A6B6;line-height:1.5}
+  html[data-dark="1"] .otp-note{color:#8A90A4}
   .profile-account{margin:2px 0 0;font-size:11.5px;font-weight:800;color:var(--muted)}
   .logout-btn{width:100%;background:var(--soft-bg);color:var(--ghost-ink)}
 
@@ -1997,7 +2003,7 @@
           <div><dt>상점</dt><dd>포인트로 특별 아바타·칭호·테마를 사서 장착하고, 출석 보호권으로 하루 결석을 막을 수 있어요</dd></div>
           <div><dt>포인트 입출금</dt><dd>프로필의 🏦 포인트 입출금에서 내 포인트를 금고에 넣거나 금고에서 빼고, 수락된 친구에게 보낼 수 있어요. 제작자는 친구에게 ∞(무한) 포인트도 보낼 수 있고, ∞를 받은 친구는 잔액 걱정 없이 상점에서 쓰거나 금고에 넣고 다시 보낼 수 있어요. 10¹⁰⁰·1e100·긴 정수 같은 큰 숫자도 정확하게 계산하고, 피클 계정은 회원 탈퇴·삭제에서 보호돼요</dd></div>
           <div><dt>계정 관리</dt><dd>계정은 아이디·비밀번호로 로그인해요. 관리자(제작자·수정자) 계정은 다른 계정 조정·정지·정지 해제와 탭 설정을 쓸 수 있고, 조정·삭제와 회원 탈퇴 대상에서 빠져 있어요</dd></div>
-          <div><dt>계정 찾기</dt><dd>로그인 화면의 아이디 찾기·비밀번호 찾기로 이름을 통해 아이디를 찾고, 본인 확인 뒤 새 비밀번호(4~20자)를 정할 수 있어요. 정지된 계정은 로그인과 비밀번호 변경을 할 수 없어요</dd></div>
+          <div><dt>계정 찾기</dt><dd>로그인 화면의 아이디 찾기·비밀번호 찾기에서 계정에 등록한 이메일로 6자리 인증번호를 받아 확인한 뒤 아이디를 보거나 새 비밀번호(4~20자)를 정할 수 있어요. 정지된 계정은 로그인과 비밀번호 변경을 할 수 없어요</dd></div>
           <div><dt>백업·복원</dt><dd>프로필·관리자 패널·로그인 화면의 ‘데이터 백업·복원’에서 이 기기 데이터를 JSON으로 복사·저장하거나, 백업 파일·붙여넣은 JSON으로 되돌릴 수 있어요</dd></div>
           <div><dt>퀘스트</dt><dd>홈의 오늘의 퀘스트·주간 미션을 완료하고 보상을 받아요. 퀴즈는 3문제 이상 맞혀야 퀘스트로 인정되고, 정답률에 따라 XP 보너스(5/5 ×2 · 4/5 +50%)가 붙어요</dd></div>
           <div><dt>랭킹</dt><dd>친구·랭킹 탭의 🏆 랭킹에서 연속 출석·포인트·퀴즈·레벨 순위를 보고 👏 응원을 보낼 수 있어요</dd></div>
@@ -2122,24 +2128,43 @@
   </div>
 </div>
 
-<!-- 아이디 찾기 시트 (v1.9.3) -->
+<!-- 아이디 찾기 시트 (이메일 인증번호 · v1.0.0) -->
 <div class="backdrop" id="sheet-find-id" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-find-id-title">
     <div class="sheet-head">
       <b id="sheet-find-id-title">아이디 찾기</b>
       <button class="sheet-close" id="sheet-find-id-close" type="button" aria-label="닫기">✕</button>
     </div>
-    <div class="field">
-      <label for="find-id-query">이름</label>
-      <input type="text" id="find-id-query" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="예: 제작자">
+    <div id="find-id-step1">
+      <div class="field">
+        <label for="find-id-email">가입할 때 등록한 이메일</label>
+        <input type="email" id="find-id-email" maxlength="60" autocomplete="email" autocapitalize="none" placeholder="예: name@gmail.com">
+      </div>
+      <button class="btn-primary" id="btn-find-id-send" type="button">📧 인증번호 보내기</button>
+      <p class="auth-err" id="find-id-error" hidden></p>
+      <p class="otp-note">등록한 이메일로 6자리 인증번호를 보내 드려요. 인증번호를 받은 사람만 아이디를 확인할 수 있어요.</p>
     </div>
-    <button class="btn-primary" id="btn-find-id-search" type="button">아이디 찾기</button>
-    <p class="auth-err" id="find-id-error" hidden></p>
-    <div class="acct-list" id="find-id-results" role="list"></div>
+    <div id="find-id-step2" hidden>
+      <p class="otp-sent" id="find-id-sent-to"></p>
+      <div class="field">
+        <label for="find-id-code">인증번호 6자리</label>
+        <input type="text" id="find-id-code" maxlength="6" autocomplete="one-time-code" inputmode="numeric" placeholder="숫자 6자리">
+      </div>
+      <button class="btn-primary" id="btn-find-id-verify" type="button">확인하고 아이디 보기</button>
+      <p class="auth-err" id="find-id-code-error" hidden></p>
+      <p class="otp-note">스팸함도 확인해 주세요. 발신자: 항상하자</p>
+      <button class="btn-ghost otp-resend" id="btn-find-id-resend" type="button">인증번호 다시 보내기</button>
+      <button class="btn-ghost find-back" id="btn-find-id-back" type="button">처음으로</button>
+    </div>
+    <div id="find-id-step3" hidden>
+      <p class="otp-sent" id="find-id-done"></p>
+      <div class="acct-list" id="find-id-results" role="list"></div>
+      <button class="btn-ghost find-back" id="btn-find-id-again" type="button">처음으로</button>
+    </div>
   </div>
 </div>
 
-<!-- 비밀번호 찾기(재설정) 시트 (v1.9.3) -->
+<!-- 비밀번호 찾기(재설정) 시트 (이메일 인증번호 · v1.0.0) -->
 <div class="backdrop" id="sheet-find-pw" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-find-pw-title">
     <div class="sheet-head">
@@ -2148,17 +2173,26 @@
     </div>
     <div id="find-pw-step1">
       <div class="field">
-        <label for="find-pw-account">아이디</label>
-        <input type="text" id="find-pw-account" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="찾을 계정의 아이디">
+        <label for="find-pw-account">아이디 또는 이메일</label>
+        <input type="text" id="find-pw-account" maxlength="60" autocomplete="username" autocapitalize="none" placeholder="가입한 아이디 또는 이메일">
       </div>
-      <div class="field">
-        <label for="find-pw-verify">본인 확인 <span class="opt">(등록된 이름)</span></label>
-        <input type="text" id="find-pw-verify" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="등록된 이름">
-      </div>
-      <button class="btn-primary" id="btn-find-pw-check" type="button">본인 확인</button>
+      <button class="btn-primary" id="btn-find-pw-send" type="button">📧 인증번호 보내기</button>
       <p class="auth-err" id="find-pw-error" hidden></p>
+      <p class="otp-note">계정에 등록한 이메일로 6자리 인증번호를 보내 드려요. 인증번호를 확인해야 새 비밀번호를 정할 수 있어요.</p>
     </div>
     <div id="find-pw-step2" hidden>
+      <p class="otp-sent" id="find-pw-sent-to"></p>
+      <div class="field">
+        <label for="find-pw-code">인증번호 6자리</label>
+        <input type="text" id="find-pw-code" maxlength="6" autocomplete="one-time-code" inputmode="numeric" placeholder="숫자 6자리">
+      </div>
+      <button class="btn-primary" id="btn-find-pw-verify" type="button">인증 확인</button>
+      <p class="auth-err" id="find-pw-code-error" hidden></p>
+      <p class="otp-note">스팸함도 확인해 주세요. 발신자: 항상하자</p>
+      <button class="btn-ghost otp-resend" id="btn-find-pw-resend" type="button">인증번호 다시 보내기</button>
+      <button class="btn-ghost find-back" id="btn-find-pw-back" type="button">처음으로</button>
+    </div>
+    <div id="find-pw-step3" hidden>
       <p class="find-pw-who" id="find-pw-who"></p>
       <div class="field">
         <label for="find-pw-new">새 비밀번호</label>
@@ -2167,9 +2201,13 @@
           <button class="pw-eye" id="toggle-find-pw-new" type="button" data-pw-target="find-pw-new" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
         </div>
       </div>
-      <button class="btn-primary" id="btn-find-pw-save" type="button">비밀번호 변경</button>
+      <div class="field">
+        <label for="find-pw-new2">새 비밀번호 확인</label>
+        <input type="password" id="find-pw-new2" maxlength="20" autocomplete="new-password" placeholder="한 번 더 입력">
+      </div>
+      <button class="btn-primary" id="btn-find-pw-save" type="button">새 비밀번호 저장</button>
       <p class="auth-err" id="find-pw-save-error" hidden></p>
-      <button class="btn-ghost find-back" id="btn-find-pw-back" type="button">처음으로</button>
+      <button class="btn-ghost find-back" id="btn-find-pw-back2" type="button">처음으로</button>
     </div>
   </div>
 </div>
@@ -2487,6 +2525,18 @@
   var timerTargetHit = false;
   var socialProvider = null;
   var findPwTarget = '';
+  var findPwEmail = '';
+  var findPwName = '';
+  var findPwBusy = false;
+  var findPwTimer = null;
+  var findPwSentAt = 0;
+  var findIdTarget = '';
+  var findIdEmail = '';
+  var findIdName = '';
+  var findIdBusy = false;
+  var findIdTimer = null;
+  var findIdSentAt = 0;
+  var OTP_RESEND_SECONDS = 60;
   var quizPick = { subject: 'math', level: 1 };
   var quizSession = null;
   var quizRecentMath = [];
@@ -3983,7 +4033,11 @@
     return '';
   }
 
-  /* ---------------- 아이디 찾기 (v1.9.3) ---------------- */
+  /* ---------------- 아이디·비밀번호 찾기 (이메일 인증번호, v1.0.0) ----------------
+     계정에 등록된 이메일로 Supabase Auth 의 6자리 인증번호(Email OTP)를 보내고,
+     그 인증번호가 맞았을 때만 아이디를 보여 주거나 새 비밀번호를 정하게 한다.
+     실제 발송은 Supabase Custom SMTP(발신자: 항상하자)가 맡는다. */
+
   /* 이름(닉네임)·이메일·전화번호로 계정을 찾는다. 대소문자는 무시하고 전화번호는 하이픈·+82를 정규화한다.
      정확히 맞는 계정이 있으면 그것만, 없으면 이름이 부분 일치하는 계정까지 보여 준다(이름으로 여러 계정이 나올 수 있다). */
   function findIdMatches(raw) {
@@ -4022,9 +4076,181 @@
     return list;
   }
 
+
   /* 연동된 이메일·전화번호를 한 줄로 만든다. */
   /* v1.0.0 보안: 아이디 찾기 결과에도 이메일·전화번호를 보여 주지 않는다 */
   function findContactLine(u) { return ''; }
+
+  /* 이메일 일부를 가려서 보여 준다. 예) cnrqhr1234@gmail.com → cn***@g*** */
+  function maskEmail(raw) {
+    var em = normalizeEmail(raw), at = em.indexOf('@');
+    if (at < 1) { return '등록한 이메일'; }
+    var local = em.slice(0, at), domain = em.slice(at + 1);
+    var head = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+    return head + '***@' + (domain.charAt(0) || '') + '***';
+  }
+
+  function accountNickname(u) {
+    var me = (u && u.state && u.state.me) ? u.state.me : {};
+    var n = (typeof me.name === 'string') ? trimText(me.name) : '';
+    return n || (u && u.id ? u.id : '회원');
+  }
+
+  /* 이메일(또는 아이디로 쓴 이메일)로 계정을 찾는다. */
+  function findUserByEmail(raw) {
+    var em = normalizeEmail(raw), k, u, key;
+    if (!db || !db.users || !em) { return null; }
+    for (k in db.users) {
+      if (!hasOwn(db.users, k)) { continue; }
+      u = db.users[k];
+      if (u && u.email && normalizeEmail(u.email) === em) { return u; }
+    }
+    key = resolveAccountId(em);
+    if (hasOwn(db.users, key) && db.users[key]) { return db.users[key]; }
+    return null;
+  }
+
+  /* 인증번호를 보내기 전에 서버의 최신 계정 목록을 이 기기 db 로 다시 받아 온다(새 기기에서도 이메일로 계정을 찾게). */
+  function refreshAccountsForOtp() {
+    if (cloudOff() || !CLOUD_URL) { return Promise.resolve(false); }
+    return cloudPullNow().then(function (ok) { return ok === true; }, function () { return false; });
+  }
+
+  function otpHeaders() {
+    return { 'apikey': CLOUD_KEY, 'Authorization': 'Bearer ' + CLOUD_KEY, 'Content-Type': 'application/json' };
+  }
+
+  function otpPost(path, body) {
+    return new Promise(function (resolve) {
+      if (cloudOff()) { resolve({ ok: false, off: true, status: 0 }); return; }
+      var controller = null, timer = null;
+      var opts = { method: 'POST', headers: otpHeaders(), cache: 'no-store', body: JSON.stringify(body || {}) };
+      try {
+        if (window.AbortController) {
+          controller = new window.AbortController();
+          opts.signal = controller.signal;
+          timer = window.setTimeout(function () { try { controller.abort(); } catch (e) {} }, CLOUD_TIMEOUT_MS);
+        }
+        window.fetch(CLOUD_URL + path, opts).then(function (res) {
+          if (timer) { window.clearTimeout(timer); }
+          if (!res) { resolve({ ok: false, status: 0 }); return; }
+          var status = res.status;
+          if (res.ok) {
+            try {
+              res.json().then(function (d) { resolve({ ok: true, status: status, data: d || null }); },
+                function () { resolve({ ok: true, status: status, data: null }); });
+            } catch (e) { resolve({ ok: true, status: status, data: null }); }
+            return;
+          }
+          try {
+            res.json().then(function (d) { resolve({ ok: false, status: status, error: d || null }); },
+              function () { resolve({ ok: false, status: status, error: null }); });
+          } catch (e) { resolve({ ok: false, status: status, error: null }); }
+        }, function () {
+          if (timer) { window.clearTimeout(timer); }
+          resolve({ ok: false, offline: true, status: 0 });
+        });
+      } catch (e) {
+        if (timer) { window.clearTimeout(timer); }
+        resolve({ ok: false, status: 0, error: String(e) });
+      }
+    });
+  }
+
+  /* 6자리 인증번호 보내기. 메일 템플릿의 {{ .Data.nickname }} 자리에 계정 닉네임이 들어간다. */
+  function otpSend(email, nickname) {
+    var body = { email: email, create_user: true, data: { nickname: trimText(nickname) || '회원' } };
+    return otpPost('/auth/v1/otp', body);
+  }
+
+  /* 6자리 인증번호 확인. 먼저 type 'email' 로 보고, 안 되면 'magiclink' 로 한 번 더 확인한다. */
+  function otpVerify(email, token) {
+    function once(type) {
+      return otpPost('/auth/v1/verify', { email: email, token: token, type: type });
+    }
+    return once('email').then(function (r) {
+      if (r && r.ok) { return r; }
+      if (!r || r.offline || r.off || r.status === 0 || r.status === 429) { return r; }
+      return once('magiclink').then(function (r2) {
+        if (r2 && r2.ok) { return r2; }
+        if (r2 && r2.status === 429) { return r2; }
+        return r;
+      });
+    });
+  }
+
+  function otpSendErrorText(res) {
+    if (res && res.status === 429) { return '너무 자주 보냈어요. 1분 뒤 다시 시도해 주세요.'; }
+    if (!res || res.off || res.offline || res.status === 0) { return '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'; }
+    return '인증번호를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+
+  function otpVerifyErrorText(res) {
+    if (res && res.status === 429) { return '너무 여러 번 시도했어요. 1분 뒤 다시 시도해 주세요.'; }
+    if (!res || res.off || res.offline || res.status === 0) { return '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'; }
+    return '인증번호가 맞지 않거나 만료됐어요. 다시 확인해 주세요.';
+  }
+
+  function otpCodeValid(code) {
+    return /^\d{6}$/.test(String(code || ''));
+  }
+
+  function showFindError(which, msg) {
+    var map = { id: 'find-id-error', idcode: 'find-id-code-error', pw: 'find-pw-error', pwcode: 'find-pw-code-error', pwsave: 'find-pw-save-error' };
+    var node = $(map[which] || 'find-pw-error');
+    if (!node) { return; }
+    if (msg) {
+      node.textContent = msg;
+      node.hidden = false;
+    } else {
+      node.textContent = '';
+      node.hidden = true;
+    }
+  }
+
+  /* ---------------- 인증번호 재발송 60초 쿨다운 ---------------- */
+  function stopOtpTimer(which) {
+    var t = which === 'id' ? findIdTimer : findPwTimer;
+    if (t) { try { window.clearInterval(t); } catch (e) {} }
+    if (which === 'id') { findIdTimer = null; } else { findPwTimer = null; }
+  }
+
+  function otpResendLabel(which, left) {
+    var btn = $(which === 'id' ? 'btn-find-id-resend' : 'btn-find-pw-resend');
+    if (!btn) { return; }
+    if (left > 0) {
+      btn.disabled = true;
+      btn.textContent = '인증번호 다시 보내기 (' + left + '초)';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '인증번호 다시 보내기';
+    }
+  }
+
+  function startOtpCooldown(which) {
+    stopOtpTimer(which);
+    if (which === 'id') { findIdSentAt = Date.now(); } else { findPwSentAt = Date.now(); }
+    function tick() {
+      var sent = which === 'id' ? findIdSentAt : findPwSentAt;
+      var left = Math.max(0, OTP_RESEND_SECONDS - Math.floor((Date.now() - sent) / 1000));
+      otpResendLabel(which, left);
+      if (left <= 0) { stopOtpTimer(which); }
+    }
+    tick();
+    try {
+      if (window.setInterval) {
+        var t = window.setInterval(tick, 1000);
+        if (which === 'id') { findIdTimer = t; } else { findPwTimer = t; }
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- 아이디 찾기 화면 ---------------- */
+  function renderFindIdStep(step) {
+    if ($('find-id-step1')) { $('find-id-step1').hidden = step !== 1; }
+    if ($('find-id-step2')) { $('find-id-step2').hidden = step !== 2; }
+    if ($('find-id-step3')) { $('find-id-step3').hidden = step !== 3; }
+  }
 
   function renderFindIdResults(list, q) {
     var host = $('find-id-results'), i, item, u, me, row, head, box, foot, act, sub, suspended;
@@ -4042,14 +4268,14 @@
       head.appendChild(el('span', 'acct-av', (typeof me.avatar === 'string' && me.avatar) ? me.avatar : '🙂'));
       box = el('span', 'acct-main');
       box.appendChild(el('b', 'acct-name', item.name));
-      box.appendChild(el('span', 'acct-sub', '아이디 ' + u.id));
+      box.appendChild(el('span', 'acct-sub', '@' + u.id));
       sub = findContactLine(u);
       if (sub) { box.appendChild(el('span', 'acct-sub', sub)); }
       head.appendChild(box);
       row.appendChild(head);
       foot = el('div', 'find-foot');
       if (suspended) { foot.appendChild(el('span', 'suspend-badge', '⛔ 정지됨')); }
-      act = el('button', 'btn-small find-use', suspended ? '로그인할 수 없어요' : '이 아이디로 로그인');
+      act = el('button', 'btn-small find-use', suspended ? '로그인할 수 없어요' : '로그인 창에 넣기');
       act.type = 'button';
       act.setAttribute('data-find-login', u.id);
       if (suspended) {
@@ -4067,43 +4293,132 @@
     if (!list.length) {
       var empty = el('div', 'empty');
       empty.appendChild(el('span', 'e-emoji', '🔎'));
-      empty.appendChild(el('span', null, q
-        ? '찾는 계정이 없어요. 이름을 확인해 주세요.'
-        : '이름을 입력하고 아이디 찾기를 눌러 주세요.'));
+      empty.appendChild(el('span', null, '인증번호를 확인하면 아이디가 여기에 보여요.'));
       host.appendChild(empty);
     }
   }
 
-  function showFindError(which, msg) {
-    var node = $(which === 'id' ? 'find-id-error' : (which === 'pwsave' ? 'find-pw-save-error' : 'find-pw-error'));
-    if (!node) { return; }
-    if (msg) {
-      node.textContent = msg;
-      node.hidden = false;
-    } else {
-      node.textContent = '';
-      node.hidden = true;
-    }
+  function resetFindIdForm(closeToo) {
+    stopOtpTimer('id');
+    findIdTarget = '';
+    findIdEmail = '';
+    findIdName = '';
+    findIdBusy = false;
+    findIdSentAt = 0;
+    if ($('find-id-email')) { $('find-id-email').value = ''; }
+    if ($('find-id-code')) { $('find-id-code').value = ''; }
+    if ($('find-id-sent-to')) { $('find-id-sent-to').textContent = ''; }
+    if ($('find-id-done')) { $('find-id-done').textContent = ''; }
+    showFindError('id', '');
+    showFindError('idcode', '');
+    clear($('find-id-results'));
+    otpResendLabel('id', 0);
+    renderFindIdStep(1);
+    if (closeToo) { closeSheet('sheet-find-id'); }
   }
 
   function openFindId() {
     setAuthMode('login');
-    if ($('find-id-query')) { $('find-id-query').value = ''; }
-    showFindError('id', '');
-    renderFindIdResults([], '');
+    resetFindIdForm(false);
     openSheet('sheet-find-id');
-    try { if ($('find-id-query') && $('find-id-query').focus) { $('find-id-query').focus(); } } catch (e) {}
+    try { if ($('find-id-email') && $('find-id-email').focus) { $('find-id-email').focus(); } } catch (e) {}
   }
 
-  function onFindIdSearch() {
-    var q = $('find-id-query') ? trimText($('find-id-query').value) : '';
+  /* 1단계: 등록한 이메일로 계정을 찾고 그 이메일로 6자리 인증번호를 보낸다. */
+  function onFindIdSend() {
+    if (findIdBusy) { return; }
     showFindError('id', '');
-    if (!q) {
-      renderFindIdResults([], '');
-      showFindError('id', '이름·이메일·전화번호를 입력해 주세요');
+    var email = normalizeEmail($('find-id-email') ? $('find-id-email').value : '');
+    if (!email) { showFindError('id', '등록한 이메일을 입력해 주세요'); return; }
+    if (!validEmail(email)) { showFindError('id', '이메일 형식을 확인해 주세요'); return; }
+    var btn = $('btn-find-id-send');
+    findIdBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '계정을 찾는 중…'; }
+    function done() {
+      findIdBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; }
+    }
+    return refreshAccountsForOtp().then(function (ok) {
+      if (!ok) {
+        done();
+        showFindError('id', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+        return;
+      }
+      var u = findUserByEmail(email);
+      if (!u) {
+        done();
+        showFindError('id', '이 이메일로 등록된 계정을 찾지 못했어요');
+        return;
+      }
+      var mail = normalizeEmail(u.email);
+      if (!validEmail(mail)) { mail = email; }
+      findIdTarget = u.id;
+      findIdEmail = mail;
+      findIdName = accountNickname(u);
+      if (btn) { btn.textContent = '인증번호 보내는 중…'; }
+      return otpSend(mail, findIdName).then(function (res) {
+        done();
+        if (!res || !res.ok) {
+          showFindError('id', otpSendErrorText(res));
+          return;
+        }
+        if ($('find-id-code')) { $('find-id-code').value = ''; }
+        if ($('find-id-sent-to')) { $('find-id-sent-to').textContent = maskEmail(mail) + ' 로 6자리 인증번호를 보냈어요.'; }
+        showFindError('idcode', '');
+        renderFindIdStep(2);
+        startOtpCooldown('id');
+        try { if ($('find-id-code') && $('find-id-code').focus) { $('find-id-code').focus(); } } catch (e) {}
+      });
+    });
+  }
+
+  function onFindIdResend() {
+    if (findIdBusy || !findIdEmail) { return; }
+    if (Date.now() - findIdSentAt < OTP_RESEND_SECONDS * 1000) { return; }
+    showFindError('idcode', '');
+    findIdBusy = true;
+    var btn = $('btn-find-id-resend');
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    return otpSend(findIdEmail, findIdName).then(function (res) {
+      findIdBusy = false;
+      if (!res || !res.ok) {
+        otpResendLabel('id', 0);
+        showFindError('idcode', otpSendErrorText(res));
+        return;
+      }
+      startOtpCooldown('id');
+      showToast('인증번호를 다시 보냈어요');
+    });
+  }
+
+  /* 2단계: 인증번호가 맞을 때만 계정 아이디를 보여 준다. */
+  function onFindIdVerify() {
+    if (findIdBusy) { return; }
+    showFindError('idcode', '');
+    var code = trimText($('find-id-code') ? $('find-id-code').value : '');
+    if (!findIdEmail || !findIdTarget) {
+      resetFindIdForm(false);
+      showFindError('id', '이메일을 입력하고 인증번호를 먼저 받아 주세요');
       return;
     }
-    renderFindIdResults(findIdMatches(q), q);
+    if (!otpCodeValid(code)) { showFindError('idcode', '6자리 인증번호를 입력해 주세요'); return; }
+    var btn = $('btn-find-id-verify');
+    findIdBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() {
+      findIdBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '확인하고 아이디 보기'; }
+    }
+    return otpVerify(findIdEmail, code).then(function (res) {
+      done();
+      if (!res || !res.ok) { showFindError('idcode', otpVerifyErrorText(res)); return; }
+      var u = (db && db.users) ? db.users[findIdTarget] : null;
+      if (!u) { showFindError('idcode', '계정 정보를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      stopOtpTimer('id');
+      if ($('find-id-done')) { $('find-id-done').textContent = '인증이 확인됐어요. 이 계정이에요.'; }
+      renderFindIdResults([{ u: u, name: accountNickname(u) }], '');
+      renderFindIdStep(3);
+    });
   }
 
   /* 찾은 아이디를 로그인 입력칸에 채우고 로그인 화면으로 돌아간다. */
@@ -4117,7 +4432,7 @@
       showToast(SUSPEND_MSG);
       return;
     }
-    closeSheet('sheet-find-id');
+    resetFindIdForm(true);
     setAuthMode('login');
     showAuthError('login', '');
     if ($('login-id')) { $('login-id').value = u.id; }
@@ -4128,7 +4443,7 @@
     showToast('아이디를 채웠어요. 비밀번호를 입력해 주세요');
   }
 
-  /* ---------------- 비밀번호 찾기·재설정 (v1.9.3) ---------------- */
+  /* ---------------- 비밀번호 찾기·재설정 화면 ---------------- */
   /* 본인 확인 값이 계정의 등록 정보와 맞는지 본다.
      관리자 계정(geonho)은 연동된 이메일·전화번호만 인정하고 이름으로는 통과하지 않는다. */
   function resetInfoMatches(u, raw) {
@@ -4148,17 +4463,32 @@
     return false;
   }
 
+
+  function renderFindPwStep(step) {
+    if ($('find-pw-step1')) { $('find-pw-step1').hidden = step !== 1; }
+    if ($('find-pw-step2')) { $('find-pw-step2').hidden = step !== 2; }
+    if ($('find-pw-step3')) { $('find-pw-step3').hidden = step !== 3; }
+  }
+
   function resetFindPwForm(closeToo) {
+    stopOtpTimer('pw');
     findPwTarget = '';
+    findPwEmail = '';
+    findPwName = '';
+    findPwBusy = false;
+    findPwSentAt = 0;
     if ($('find-pw-account')) { $('find-pw-account').value = ''; }
-    if ($('find-pw-verify')) { $('find-pw-verify').value = ''; }
+    if ($('find-pw-code')) { $('find-pw-code').value = ''; }
     if ($('find-pw-new')) { $('find-pw-new').value = ''; }
-    showFindError('pw', '');
-    showFindError('pwsave', '');
-    if ($('find-pw-step1')) { $('find-pw-step1').hidden = false; }
-    if ($('find-pw-step2')) { $('find-pw-step2').hidden = true; }
+    if ($('find-pw-new2')) { $('find-pw-new2').value = ''; }
+    if ($('find-pw-sent-to')) { $('find-pw-sent-to').textContent = ''; }
     if ($('find-pw-who')) { $('find-pw-who').textContent = ''; }
+    showFindError('pw', '');
+    showFindError('pwcode', '');
+    showFindError('pwsave', '');
     if ($('toggle-find-pw-new')) { setPwVisible($('toggle-find-pw-new'), false); }
+    otpResendLabel('pw', 0);
+    renderFindPwStep(1);
     if (closeToo) { closeSheet('sheet-find-pw'); }
   }
 
@@ -4169,50 +4499,140 @@
     try { if ($('find-pw-account') && $('find-pw-account').focus) { $('find-pw-account').focus(); } } catch (e) {}
   }
 
-  function onFindPwCheck() {
+  /* 1단계: 아이디 또는 이메일로 계정을 찾고, 계정의 등록 이메일(가려서 표시)로 6자리 인증번호를 보낸다. */
+  function onFindPwSend() {
+    if (findPwBusy) { return; }
     showFindError('pw', '');
-    var acct = $('find-pw-account') ? trimText($('find-pw-account').value) : '';
-    var info = $('find-pw-verify') ? trimText($('find-pw-verify').value) : '';
-    if (!acct) { showFindError('pw', '아이디·이메일·전화번호를 입력해 주세요'); return; }
-    if (!info) { showFindError('pw', '본인 확인 정보를 입력해 주세요'); return; }
-    var id = findAccountKey(acct);
-    var u = (db && db.users && id) ? db.users[id] : null;
-    if (!u) { showFindError('pw', '그 계정을 찾을 수 없어요. 아이디·이메일·전화번호를 확인해 주세요'); return; }
-    if (isSuspendedUser(u)) { showFindError('pw', SUSPEND_MSG); return; }
-    if (!resetInfoMatches(u, info)) {
-      showFindError('pw', '입력한 본인 확인 정보가 등록된 정보와 맞지 않아요');
-      return;
+    var acct = trimText($('find-pw-account') ? $('find-pw-account').value : '');
+    if (!acct) { showFindError('pw', '아이디 또는 이메일을 입력해 주세요'); return; }
+    var btn = $('btn-find-pw-send');
+    findPwBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '계정을 찾는 중…'; }
+    function done() {
+      findPwBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; }
     }
-    findPwTarget = id;
-    if ($('find-pw-step1')) { $('find-pw-step1').hidden = true; }
-    if ($('find-pw-step2')) { $('find-pw-step2').hidden = false; }
-    if ($('find-pw-who')) {
-      var who = (u.state && u.state.me && typeof u.state.me.name === 'string' && trimText(u.state.me.name)) ? trimText(u.state.me.name) : u.id;
-      $('find-pw-who').textContent = who + ' (' + u.id + ') 계정의 새 비밀번호를 정해 주세요.';
-    }
-    if ($('find-pw-new')) {
-      $('find-pw-new').value = '';
-      if ($('find-pw-new').focus) { $('find-pw-new').focus(); }
-    }
+    return refreshAccountsForOtp().then(function (ok) {
+      if (!ok) {
+        done();
+        showFindError('pw', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+        return;
+      }
+      var id = findAccountKey(acct);
+      var u = (id && db.users && db.users[id]) ? db.users[id] : null;
+      if (!u) {
+        done();
+        showFindError('pw', '그 계정을 찾을 수 없어요. 아이디 또는 이메일을 확인해 주세요');
+        return;
+      }
+      if (isSuspendedUser(u)) {
+        done();
+        showFindError('pw', suspendedMessage(u));
+        return;
+      }
+      var mail = normalizeEmail(u.email);
+      if (!validEmail(mail)) {
+        done();
+        showFindError('pw', '이메일이 등록되지 않은 계정은 인증번호를 받을 수 없어요.');
+        return;
+      }
+      findPwTarget = u.id;
+      findPwEmail = mail;
+      findPwName = accountNickname(u);
+      if (btn) { btn.textContent = '인증번호 보내는 중…'; }
+      return otpSend(mail, findPwName).then(function (res) {
+        done();
+        if (!res || !res.ok) {
+          showFindError('pw', otpSendErrorText(res));
+          return;
+        }
+        if ($('find-pw-code')) { $('find-pw-code').value = ''; }
+        if ($('find-pw-sent-to')) { $('find-pw-sent-to').textContent = maskEmail(mail) + ' 로 6자리 인증번호를 보냈어요.'; }
+        showFindError('pwcode', '');
+        renderFindPwStep(2);
+        startOtpCooldown('pw');
+        try { if ($('find-pw-code') && $('find-pw-code').focus) { $('find-pw-code').focus(); } } catch (e) {}
+      });
+    });
   }
 
+  function onFindPwResend() {
+    if (findPwBusy || !findPwEmail) { return; }
+    if (Date.now() - findPwSentAt < OTP_RESEND_SECONDS * 1000) { return; }
+    showFindError('pwcode', '');
+    findPwBusy = true;
+    var btn = $('btn-find-pw-resend');
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    return otpSend(findPwEmail, findPwName).then(function (res) {
+      findPwBusy = false;
+      if (!res || !res.ok) {
+        otpResendLabel('pw', 0);
+        showFindError('pwcode', otpSendErrorText(res));
+        return;
+      }
+      startOtpCooldown('pw');
+      showToast('인증번호를 다시 보냈어요');
+    });
+  }
+
+  /* 2단계: 인증번호가 맞을 때만 새 비밀번호 입력 칸을 연다. */
+  function onFindPwVerify() {
+    if (findPwBusy) { return; }
+    showFindError('pwcode', '');
+    var code = trimText($('find-pw-code') ? $('find-pw-code').value : '');
+    if (!findPwEmail || !findPwTarget) {
+      resetFindPwForm(false);
+      showFindError('pw', '아이디 또는 이메일을 입력하고 인증번호를 먼저 받아 주세요');
+      return;
+    }
+    if (!otpCodeValid(code)) { showFindError('pwcode', '6자리 인증번호를 입력해 주세요'); return; }
+    var btn = $('btn-find-pw-verify');
+    findPwBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() {
+      findPwBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '인증 확인'; }
+    }
+    return otpVerify(findPwEmail, code).then(function (res) {
+      done();
+      if (!res || !res.ok) { showFindError('pwcode', otpVerifyErrorText(res)); return; }
+      var u = (db && db.users) ? db.users[findPwTarget] : null;
+      if (!u) { showFindError('pwcode', '계정 정보를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if (isSuspendedUser(u)) { showFindError('pwcode', suspendedMessage(u)); return; }
+      stopOtpTimer('pw');
+      if ($('find-pw-who')) { $('find-pw-who').textContent = accountNickname(u) + ' (' + u.id + ') 계정의 새 비밀번호를 정해 주세요.'; }
+      if ($('find-pw-new')) { $('find-pw-new').value = ''; }
+      if ($('find-pw-new2')) { $('find-pw-new2').value = ''; }
+      showFindError('pwsave', '');
+      renderFindPwStep(3);
+      try { if ($('find-pw-new') && $('find-pw-new').focus) { $('find-pw-new').focus(); } } catch (e) {}
+    });
+  }
+
+  /* 3단계: 인증을 마친 계정의 새 비밀번호를 SHA-256 솔트 해시로 바꿔 서버에 올린다. */
   function onFindPwSave() {
     showFindError('pwsave', '');
     var u = (db && db.users && findPwTarget) ? db.users[findPwTarget] : null;
-    if (!u) {
+    if (!u || !findPwEmail) {
       resetFindPwForm(false);
-      showFindError('pw', '본인 확인을 먼저 해 주세요');
+      showFindError('pw', '이메일 인증을 먼저 해 주세요');
       return;
     }
     if (isSuspendedUser(u)) {
       resetFindPwForm(false);
-      showFindError('pw', SUSPEND_MSG);
+      showFindError('pw', suspendedMessage(u));
       return;
     }
     var pw = $('find-pw-new') ? String($('find-pw-new').value || '') : '';
+    var pw2 = $('find-pw-new2') ? String($('find-pw-new2').value || '') : '';
     if (!validPw(pw)) {
       showFindError('pwsave', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요');
       if ($('find-pw-new') && $('find-pw-new').focus) { $('find-pw-new').focus(); }
+      return;
+    }
+    if (pw !== pw2) {
+      showFindError('pwsave', '새 비밀번호가 서로 달라요. 다시 입력해 주세요');
+      if ($('find-pw-new2') && $('find-pw-new2').focus) { $('find-pw-new2').focus(); }
       return;
     }
     var targetId = u.id;
@@ -4222,6 +4642,8 @@
       cur.pw = hashed;
       if (cur.extraPws) { delete cur.extraPws; }
       persistDb();
+      /* 바뀐 비밀번호 해시를 서버(maeil_users)의 그 계정 row 에 올린다. */
+      noteLocalChange(cur.id);
       cloudQueue(cur.id, 'push');
       var id = cur.id;
       resetFindPwForm(true);
@@ -4978,24 +5400,14 @@
     } catch (e) {}
   }
 
-  /* v1.9.7 첫 실행 정리: 이 기기에 남아 있던 제작자 외 테스트 계정을 한 번만 지운다.
-     지운 계정은 공용 서버에서도 지우도록 대기열에 넣는다(모두 이 기기에 있던 계정이다). */
+  /* v1.9.7 첫 실행 정리: 예전에는 이 기기에 남아 있던 제작자 외 테스트 계정을 지우고 서버에서도 지우도록 했다.
+     v1.0.0 부터는 다른 사람 계정을 지울 수 있어 위험하므로 아무 계정도 지우지 않는다(한 번만 표시를 남긴다). */
   function runV197Cleanup() {
     if (!db || db.v197Cleaned === true) { return false; }
     db.v197Cleaned = true;
-    var removed = [], k, i;
-    for (k in db.users) {
-      if (!hasOwn(db.users, k) || resolveAccountId(k) === OWNER_ACCOUNT) { continue; }
-      removed.push(k);
-    }
-    for (i = 0; i < removed.length; i++) { delete db.users[removed[i]]; }
-    pruneFriends();
-    if (db.session && !db.users[db.session]) { db.session = ''; }
     persistDb();
-    for (i = 0; i < removed.length; i++) { cloudAddDelete(removed[i]); }
-    return removed.length > 0;
+    return false;
   }
-
 
   /* 친구 목록에서 이 기기에 없는 계정(지워졌거나 잘못된 항목)을 정리한다. */
   function pruneFriends() {
@@ -5070,10 +5482,11 @@
 
   function clearAuthForms() {
     var ids = ['login-id', 'login-pw', 'signup-id', 'signup-pw', 'signup-name', 'signup-email', 'signup-phone',
-      'find-id-query', 'find-pw-account', 'find-pw-verify', 'find-pw-new'], i;
+      'find-id-email', 'find-id-code', 'find-pw-account', 'find-pw-code', 'find-pw-new', 'find-pw-new2'], i;
     for (i = 0; i < ids.length; i++) {
       if ($(ids[i])) { $(ids[i]).value = ''; }
     }
+    resetFindIdForm(false);
     resetFindPwForm(false);
     closeSheet('sheet-find-id');
     closeSheet('sheet-find-pw');
@@ -11716,45 +12129,65 @@
     });
     bind('btn-logout', 'click', guardDeviceAuth('로그아웃', doLogout));
 
-    /* 아이디 찾기 · 비밀번호 찾기 (v1.9.3) */
+    /* 아이디 찾기 · 비밀번호 찾기 (이메일 인증번호 · v1.0.0) */
     bind('btn-find-id', 'click', openFindId);
     bind('btn-find-pw', 'click', openFindPw);
-    bind('sheet-find-id-close', 'click', function () { closeSheet('sheet-find-id'); });
+    bind('sheet-find-id-close', 'click', function () { resetFindIdForm(true); });
     bind('sheet-find-id', 'click', function (ev) {
-      if (ev && ev.target === this) { closeSheet('sheet-find-id'); }
+      if (ev && ev.target === this) { resetFindIdForm(true); }
     });
-    bind('btn-find-id-search', 'click', onFindIdSearch);
-    bind('find-id-query', 'keydown', function (ev) {
+    bind('btn-find-id-send', 'click', onFindIdSend);
+    bind('find-id-email', 'keydown', function (ev) {
       if (ev && ev.key === 'Enter') {
         if (ev.preventDefault) { ev.preventDefault(); }
-        onFindIdSearch();
+        onFindIdSend();
       }
     });
-    bind('sheet-find-pw-close', 'click', function () { closeSheet('sheet-find-pw'); });
-    bind('sheet-find-pw', 'click', function (ev) {
-      if (ev && ev.target === this) { closeSheet('sheet-find-pw'); }
+    bind('btn-find-id-verify', 'click', onFindIdVerify);
+    bind('find-id-code', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        onFindIdVerify();
+      }
     });
-    bind('btn-find-pw-check', 'click', onFindPwCheck);
+    bind('btn-find-id-resend', 'click', onFindIdResend);
+    bind('btn-find-id-back', 'click', function () { resetFindIdForm(false); });
+    bind('btn-find-id-again', 'click', function () { resetFindIdForm(false); });
+
+    bind('sheet-find-pw-close', 'click', function () { resetFindPwForm(true); });
+    bind('sheet-find-pw', 'click', function (ev) {
+      if (ev && ev.target === this) { resetFindPwForm(true); }
+    });
+    bind('btn-find-pw-send', 'click', onFindPwSend);
     bind('find-pw-account', 'keydown', function (ev) {
       if (ev && ev.key === 'Enter') {
         if (ev.preventDefault) { ev.preventDefault(); }
-        if ($('find-pw-verify') && $('find-pw-verify').focus) { $('find-pw-verify').focus(); }
+        onFindPwSend();
       }
     });
-    bind('find-pw-verify', 'keydown', function (ev) {
+    bind('btn-find-pw-verify', 'click', onFindPwVerify);
+    bind('find-pw-code', 'keydown', function (ev) {
       if (ev && ev.key === 'Enter') {
         if (ev.preventDefault) { ev.preventDefault(); }
-        onFindPwCheck();
+        onFindPwVerify();
       }
     });
+    bind('btn-find-pw-resend', 'click', onFindPwResend);
     bind('btn-find-pw-save', 'click', guardDeviceAuth('비밀번호 변경', onFindPwSave));
     bind('find-pw-new', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        if ($('find-pw-new2') && $('find-pw-new2').focus) { $('find-pw-new2').focus(); }
+      }
+    });
+    bind('find-pw-new2', 'keydown', function (ev) {
       if (ev && ev.key === 'Enter') {
         if (ev.preventDefault) { ev.preventDefault(); }
         guardDeviceAuth('비밀번호 변경', onFindPwSave)();
       }
     });
     bind('btn-find-pw-back', 'click', function () { resetFindPwForm(false); });
+    bind('btn-find-pw-back2', 'click', function () { resetFindPwForm(false); });
 
     /* 간편 로그인 */
     bind('btn-social-google', 'click', function () { openSocial('google'); });
@@ -11927,11 +12360,8 @@
       persistDb();
       session = '';
     }
-    /* v1.9.7: 세션이 없고 직접 로그아웃한 적도 없으면 제작자 계정으로 바로 들어간다. */
-    if (!session && db.manualLogout !== true && db.users[OWNER_ACCOUNT] && !isSuspendedUser(db.users[OWNER_ACCOUNT])) {
-      session = OWNER_ACCOUNT;
-      db.session = session;
-    }
+    /* v1.0.0: 새 기기에서는 제작자 계정으로 자동으로 들어가지 않고 로그인 창을 보여 준다.
+       이 기기에 이미 로그인해 둔 세션(db.session)은 그대로 이어서 쓴다(다른 사람 계정 포함). */
     if (session && db.users[session]) {
       currentUser = session;
       state = db.users[session].state = normalizeState(db.users[session].state, lastDay);
@@ -12002,14 +12432,22 @@
         resolveAccountId: resolveAccountId,
         findAccountKey: findAccountKey,
         findIdMatches: findIdMatches,
-        onFindIdSearch: onFindIdSearch,
+        findUserByEmail: findUserByEmail,
+        maskEmail: maskEmail,
         openFindId: openFindId,
         openFindPw: openFindPw,
+        onFindIdSend: onFindIdSend,
+        onFindIdResend: onFindIdResend,
+        onFindIdVerify: onFindIdVerify,
+        onFindPwSend: onFindPwSend,
+        onFindPwResend: onFindPwResend,
+        onFindPwVerify: onFindPwVerify,
+        onFindPwSave: onFindPwSave,
         useFoundId: onUseFoundId,
         resetInfoMatches: resetInfoMatches,
-        onFindPwCheck: onFindPwCheck,
-        onFindPwSave: onFindPwSave,
+        resetFindIdForm: resetFindIdForm,
         resetFindPwForm: resetFindPwForm,
+        otp: { send: otpSend, verify: otpVerify },
         normalizePhone: normalizePhone,
         formatPhone: formatPhone,
         contactOwner: contactOwner,
