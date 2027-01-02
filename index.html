@@ -1774,8 +1774,14 @@
               <label class="sr-only" for="admin-account-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">새 계정 비밀번호</label>
               <input type="password" id="admin-account-pw" maxlength="20" autocomplete="off" placeholder="새 계정 비밀번호 (4~20자)">
               <button class="pw-eye" id="toggle-admin-account-pw" type="button" data-pw-target="admin-account-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+            </div>
+            <div class="admin-line" id="admin-account-owner-pw-line">
+              <label class="sr-only" for="admin-account-owner-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">제작자 현재 비밀번호 재확인</label>
+              <input type="password" id="admin-account-owner-pw" maxlength="20" autocomplete="off" placeholder="제작자 현재 비밀번호 재확인">
+              <button class="pw-eye" id="toggle-admin-account-owner-pw" type="button" data-pw-target="admin-account-owner-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
               <button class="btn-ghost" id="btn-account-pw-change" type="button">변경</button>
             </div>
+            <p class="admin-note">바꿀 때 제작자 현재 비밀번호를 한 번 더 확인해요.</p>
           </div>
 
           <div class="admin-sep"></div>
@@ -1799,9 +1805,15 @@
           </div>
 
           <div class="admin-sep"></div>
-          <div class="admin-block">
+          <div class="admin-block" id="admin-delete-block">
             <div class="admin-row"><span class="admin-label">선택한 계정 삭제(강제 탈퇴)</span></div>
+            <div class="admin-line" id="admin-delete-owner-pw-line">
+              <label class="sr-only" for="admin-delete-owner-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">제작자 현재 비밀번호 재확인</label>
+              <input type="password" id="admin-delete-owner-pw" maxlength="20" autocomplete="off" placeholder="제작자 현재 비밀번호 재확인">
+              <button class="pw-eye" id="toggle-admin-delete-owner-pw" type="button" data-pw-target="admin-delete-owner-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+            </div>
             <button class="btn-danger" id="btn-admin-delete-target" type="button">선택한 계정 삭제</button>
+            <p class="admin-note">삭제할 때 제작자 현재 비밀번호를 한 번 더 확인해요.</p>
           </div>
 
           <div class="admin-sep"></div>
@@ -1810,7 +1822,13 @@
               <span class="admin-label">제작자 외 계정 한 번에 정리</span>
               <span class="creator-chip" id="admin-purge-chip">0개</span>
             </div>
+            <div class="admin-line" id="admin-purge-owner-pw-line">
+              <label class="sr-only" for="admin-purge-owner-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">제작자 현재 비밀번호 재확인</label>
+              <input type="password" id="admin-purge-owner-pw" maxlength="20" autocomplete="off" placeholder="제작자 현재 비밀번호 재확인">
+              <button class="pw-eye" id="toggle-admin-purge-owner-pw" type="button" data-pw-target="admin-purge-owner-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+            </div>
             <button class="btn-danger" id="btn-admin-purge" type="button">제작자 외 모든 계정 정리</button>
+            <p class="admin-note">정리할 때 제작자 현재 비밀번호를 한 번 더 확인해요.</p>
           </div>
 
           <div class="admin-sep"></div>
@@ -14958,6 +14976,11 @@
   function onAdminTargetChange() {
     if (!isAdminAccount()) { return; }
     if ($('admin-suspend-reason')) { $('admin-suspend-reason').value = ''; }
+    var opwIds = ['admin-account-owner-pw', 'admin-delete-owner-pw', 'admin-purge-owner-pw'], oi;
+    for (oi = 0; oi < opwIds.length; oi++) { if ($(opwIds[oi])) { $(opwIds[oi]).value = ''; } }
+    if ($('toggle-admin-account-owner-pw')) { setPwVisible($('toggle-admin-account-owner-pw'), false); }
+    if ($('toggle-admin-delete-owner-pw')) { setPwVisible($('toggle-admin-delete-owner-pw'), false); }
+    if ($('toggle-admin-purge-owner-pw')) { setPwVisible($('toggle-admin-purge-owner-pw'), false); }
     var id = adminTargetId();
     if (id) { rlsEnsureAdminTarget(id); }
     renderAdminValues();
@@ -14994,6 +15017,9 @@
       if ($('admin-email-input')) { $('admin-email-input').value = ''; }
       if ($('admin-phone-input')) { $('admin-phone-input').value = ''; }
       if ($('admin-owner-pw')) { $('admin-owner-pw').value = ''; }
+      if ($('admin-account-owner-pw')) { $('admin-account-owner-pw').value = ''; }
+      if ($('admin-delete-owner-pw')) { $('admin-delete-owner-pw').value = ''; }
+      if ($('admin-purge-owner-pw')) { $('admin-purge-owner-pw').value = ''; }
       if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '숨김'; }
       return;
     }
@@ -15066,16 +15092,21 @@
     var input = $('admin-account-pw');
     var v = input ? String(input.value || '') : '';
     if (!validPw(v)) { showToast('계정 비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); if (input && input.focus) { input.focus(); } return; }
+    var ownerPwInput = $('admin-account-owner-pw');
+    var ownerPw = ownerPwInput ? String(ownerPwInput.value || '') : '';
+    if (!ownerPw) { showToast('제작자 현재 비밀번호를 입력해 주세요'); if (ownerPwInput && ownerPwInput.focus) { ownerPwInput.focus(); } return; }
     var u = adminTargetUser();
     if (!u) { return; }
     var token = authToken();
     if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
-    rpcCall('maeil_admin_change_password', { p_token: token, p_target_id: u.id, p_new_pw: v }).then(function (res) {
+    rpcCall('maeil_admin_change_password', { p_token: token, p_target_id: u.id, p_new_pw: v, p_owner_pw: ownerPw }).then(function (res) {
       var d = rpcOkData(res);
       if (!d) {
         var err = rpcErrorOf(res);
         var msg = '비밀번호를 바꾸지 못했어요';
         if (err === 'forbidden') { msg = '다른 계정의 비밀번호 변경은 제작자 계정에서만 할 수 있어요'; }
+        else if (err === 'wrong_owner_password') { msg = '제작자 현재 비밀번호가 맞지 않아요'; }
+        else if (err === 'owner_password_required') { msg = '제작자 현재 비밀번호를 입력해 주세요'; }
         else if (err === 'same_password') { msg = '지금 쓰는 비밀번호와 같아요'; }
         else if (err === 'invalid_pw') { msg = '계정 비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'; }
         else if (err === 'protected_account') { msg = '관리자·수정자 계정은 바꿀 수 없어요'; }
@@ -15084,6 +15115,8 @@
       }
       if (input) { input.value = ''; }
       if ($('toggle-admin-account-pw')) { setPwVisible($('toggle-admin-account-pw'), false); }
+      if (ownerPwInput) { ownerPwInput.value = ''; }
+      if ($('toggle-admin-account-owner-pw')) { setPwVisible($('toggle-admin-account-owner-pw'), false); }
       showToast(u.id + ' 계정 비밀번호를 바꿨어요 🔑');
     }, function () { showToast('비밀번호를 바꾸지 못했어요'); });
   }
@@ -15133,19 +15166,35 @@
 
   function onAdminDeleteTarget() {
     if (!requireAdmin()) { return; }
+    if (!isOwnerAccount()) { showToast('선택한 계정 삭제는 제작자 계정에서만 할 수 있어요'); return; }
     if (adminTargetBlocked()) { return; }
     var u = adminTargetUser();
     if (!u) { return; }
     if (isProtectedAccountId(u.id)) { showToast('관리자·수정자 계정은 삭제할 수 없어요'); return; }
     if (u.id === currentUser) { showToast('지금 로그인한 계정은 여기서 지울 수 없어요'); return; }
+    var ownerPwInput = $('admin-delete-owner-pw');
+    var ownerPw = ownerPwInput ? String(ownerPwInput.value || '') : '';
+    if (!ownerPw) { showToast('제작자 현재 비밀번호를 입력해 주세요'); if (ownerPwInput && ownerPwInput.focus) { ownerPwInput.focus(); } return; }
     var name = (u.state && u.state.me && u.state.me.name) ? u.state.me.name : u.id;
     askConfirm('계정을 삭제할까요?', name + '(' + u.id + ') 계정과 그 계정의 출석·포인트·공부·친구 기록을 모두 지워요. 되돌릴 수는 없어요.', function () {
-      if (!requireAdmin()) { return; }
+      if (!requireAdmin() || !isOwnerAccount()) { return; }
       var token = authToken();
       if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
-      rpcCall('maeil_admin_delete_target', { p_token: token, p_target_id: u.id }).then(function (res) {
+      rpcCall('maeil_admin_delete_target', { p_token: token, p_target_id: u.id, p_owner_pw: ownerPw }).then(function (res) {
         var d = rpcOkData(res);
-        if (!d) { showToast('계정을 삭제하지 못했어요'); return; }
+        if (!d) {
+          var err = rpcErrorOf(res);
+          var msg = '계정을 삭제하지 못했어요';
+          if (err === 'wrong_owner_password') { msg = '제작자 현재 비밀번호가 맞지 않아요'; }
+          else if (err === 'owner_password_required') { msg = '제작자 현재 비밀번호를 입력해 주세요'; }
+          else if (err === 'forbidden') { msg = '선택한 계정 삭제는 제작자 계정에서만 할 수 있어요'; }
+          else if (err === 'protected_account') { msg = '관리자·수정자 계정은 삭제할 수 없어요'; }
+          else if (err === 'target_not_found') { msg = '이미 없는 계정이에요'; }
+          else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+          showToast(msg); return;
+        }
+        if (ownerPwInput) { ownerPwInput.value = ''; }
+        if ($('toggle-admin-delete-owner-pw')) { setPwVisible($('toggle-admin-delete-owner-pw'), false); }
         if (db.users[u.id]) { delete db.users[u.id]; }
         pruneFriends(); persistDb();
         renderAdminTargetOptions(); applyAdminUI(); renderFriends(); renderRank();
@@ -15158,13 +15207,26 @@
     if (!requireOwner()) { return; }
     var ids = adminPurgeTargets(), i;
     if (!ids.length) { showToast('정리할 다른 계정이 없어요'); renderAdminPurgeCount(); return; }
+    var ownerPwInput = $('admin-purge-owner-pw');
+    var ownerPw = ownerPwInput ? String(ownerPwInput.value || '') : '';
+    if (!ownerPw) { showToast('제작자 현재 비밀번호를 입력해 주세요'); if (ownerPwInput && ownerPwInput.focus) { ownerPwInput.focus(); } return; }
     askConfirm('제작자 외 계정을 모두 정리할까요?', '제작자 계정을 뺀 ' + ids.length + '개 계정과 그 기록을 모두 지워요. 되돌릴 수는 없어요.', function () {
       if (!requireOwner()) { return; }
       var token = authToken();
       if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
-      rpcCall('maeil_admin_purge_except_owner', { p_token: token }).then(function (res) {
+      rpcCall('maeil_admin_purge_except_owner', { p_token: token, p_owner_pw: ownerPw }).then(function (res) {
         var d = rpcOkData(res);
-        if (!d) { showToast('계정을 정리하지 못했어요'); return; }
+        if (!d) {
+          var err = rpcErrorOf(res);
+          var msg = '계정을 정리하지 못했어요';
+          if (err === 'wrong_owner_password') { msg = '제작자 현재 비밀번호가 맞지 않아요'; }
+          else if (err === 'owner_password_required') { msg = '제작자 현재 비밀번호를 입력해 주세요'; }
+          else if (err === 'forbidden') { msg = '계정 일괄 정리는 제작자 계정에서만 할 수 있어요'; }
+          else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+          showToast(msg); return;
+        }
+        if (ownerPwInput) { ownerPwInput.value = ''; }
+        if ($('toggle-admin-purge-owner-pw')) { setPwVisible($('toggle-admin-purge-owner-pw'), false); }
         var j, id;
         for (j = 0; j < ids.length; j++) {
           id = ids[j];
@@ -15178,7 +15240,7 @@
   }
 
   function clearAdminInputs() {
-    var ids = ['admin-points-set', 'admin-streak-input', 'admin-longest-input', 'admin-account-pw', 'admin-email-input', 'admin-phone-input', 'admin-owner-pw', 'admin-suspend-reason'], i;
+    var ids = ['admin-points-set', 'admin-streak-input', 'admin-longest-input', 'admin-account-pw', 'admin-email-input', 'admin-phone-input', 'admin-owner-pw', 'admin-account-owner-pw', 'admin-delete-owner-pw', 'admin-purge-owner-pw', 'admin-suspend-reason'], i;
     for (i = 0; i < ids.length; i++) { if ($(ids[i])) { $(ids[i]).value = ''; } }
     if ($('admin-points-amount')) { $('admin-points-amount').value = '100'; }
     if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '숨김'; }
@@ -15201,13 +15263,14 @@
     /* 위험 1: 수정자에게는 이메일·전화번호 편집과 다른 계정 비밀번호 변경 칸을 아예 보여 주지 않는다. */
     if ($('admin-contact-block')) { $('admin-contact-block').hidden = !(admin && owner); }
     if ($('admin-account-pw-block')) { $('admin-account-pw-block').hidden = !(admin && owner); }
+    if ($('admin-delete-block')) { $('admin-delete-block').hidden = !(admin && owner); }
     if (!admin) { clearAdminInputs(); clearAdminTargetUI(); }
     else {
       renderAdminTargetOptions();
       renderAdminValues();
       if (!owner) {
         var offIds = ['admin-email-input', 'admin-phone-input', 'btn-admin-contact-apply', 'admin-owner-pw',
-          'admin-account-pw', 'toggle-admin-account-pw', 'btn-account-pw-change'];
+          'admin-account-pw', 'toggle-admin-account-pw', 'admin-account-owner-pw', 'toggle-admin-account-owner-pw', 'btn-account-pw-change'];
         for (var oi = 0; oi < offIds.length; oi++) { if ($(offIds[oi])) { $(offIds[oi]).disabled = true; } }
       }
     }
