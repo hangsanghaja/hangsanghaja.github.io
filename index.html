@@ -1291,6 +1291,11 @@
   html[data-dark="1"] .version-card .ver-go-btn{background:#2b1a10;border-color:#7c3a12;color:#fdba74}
 
   .version-card .ver-note{margin:10px 2px 0;font-size:11px;font-weight:800;color:var(--muted);line-height:1.45}
+
+  /* 내 계정 보안 */
+  .my-account-actions{display:flex;flex-direction:column;gap:8px}
+  .my-account-actions .btn-primary,.my-account-actions .btn-ghost{width:100%}
+  .my-account-card .admin-note{margin-top:11px}
 </style>
 </head>
 <body>
@@ -1626,6 +1631,25 @@
         </div>
       </div>
 
+      <!-- 🔐 내 계정 보안: 지금 로그인한 본인 계정 전용 -->
+      <div class="card my-account-card" id="my-account-card">
+        <div class="card-head">
+          <h2 class="card-title"><span aria-hidden="true">🔐</span>내 계정 보안</h2>
+          <span class="creator-chip" id="my-account-id-chip">본인 전용</span>
+        </div>
+        <div class="boost-current" id="my-account-status">
+          <div class="wide"><span>내 아이디</span><b id="my-account-id">-</b></div>
+          <div><span>이메일</span><b id="my-account-email-state">미등록</b></div>
+          <div><span>전화번호</span><b id="my-account-phone-state">미등록</b></div>
+        </div>
+        <div class="my-account-actions">
+          <button class="btn-ghost" id="btn-my-email-open" type="button">📧 이메일 등록 · 변경</button>
+          <button class="btn-ghost" id="btn-my-phone-open" type="button">📱 전화번호 등록 · 변경</button>
+          <button class="btn-primary" id="btn-my-pw-open" type="button">🔑 비밀번호 변경</button>
+        </div>
+        <p class="admin-note">지금 로그인한 내 계정의 연락처와 비밀번호만 바꿀 수 있어요. 이메일·전화번호는 현재 비밀번호를 확인한 뒤에 바뀌고, 이메일은 6자리 인증번호까지 확인해야 바뀌어요.</p>
+      </div>
+
       <div class="card">
         <h2 class="card-title"><span aria-hidden="true">📊</span>나의 기록</h2>
         <div class="record-grid">
@@ -1744,7 +1768,7 @@
             </div>
           </div>
           <div class="admin-sep"></div>
-          <div class="admin-block">
+          <div class="admin-block" id="admin-account-pw-block" hidden>
             <div class="admin-row"><span class="admin-label">계정 비밀번호 변경</span></div>
             <div class="admin-line">
               <label class="sr-only" for="admin-account-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">새 계정 비밀번호</label>
@@ -1754,6 +1778,27 @@
             </div>
           </div>
 
+          <div class="admin-sep"></div>
+          <div class="admin-block" id="admin-contact-block" hidden>
+            <div class="admin-row"><span class="admin-label">이메일 · 전화번호</span><span class="creator-chip" id="admin-contact-chip">선택</span></div>
+            <div class="admin-line">
+              <label class="sr-only" for="admin-email-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">계정 이메일</label>
+              <input type="email" id="admin-email-input" maxlength="60" autocomplete="off" autocapitalize="none" placeholder="이메일 (비우면 삭제)">
+            </div>
+            <div class="admin-line">
+              <label class="sr-only" for="admin-phone-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">계정 전화번호</label>
+              <input type="tel" id="admin-phone-input" maxlength="20" autocomplete="off" placeholder="전화번호 (비우면 삭제)">
+            </div>
+            <div class="admin-line" id="admin-owner-pw-line">
+              <label class="sr-only" for="admin-owner-pw" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">제작자 현재 비밀번호 재확인</label>
+              <input type="password" id="admin-owner-pw" maxlength="20" autocomplete="off" placeholder="제작자 현재 비밀번호 재확인">
+              <button class="pw-eye" id="toggle-admin-owner-pw" type="button" data-pw-target="admin-owner-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+              <button class="btn-small" id="btn-admin-contact-apply" type="button">저장</button>
+            </div>
+            <p class="admin-note">제작자 계정에서만 고른 계정의 로그인 이메일·전화번호를 바꾸거나 비워서 지울 수 있어요. 저장할 때 제작자 현재 비밀번호를 한 번 더 확인하고, 다른 계정이 쓰는 값은 저장되지 않아요.</p>
+          </div>
+
+          <div class="admin-sep"></div>
           <div class="admin-block">
             <div class="admin-row"><span class="admin-label">선택한 계정 삭제(강제 탈퇴)</span></div>
             <button class="btn-danger" id="btn-admin-delete-target" type="button">선택한 계정 삭제</button>
@@ -2173,8 +2218,8 @@
     </div>
     <div id="find-pw-step1">
       <div class="field">
-        <label for="find-pw-account">아이디 또는 이메일</label>
-        <input type="text" id="find-pw-account" maxlength="60" autocomplete="username" autocapitalize="none" placeholder="가입한 아이디 또는 이메일">
+        <label for="find-pw-account">가입한 이메일</label>
+        <input type="email" id="find-pw-account" maxlength="60" autocomplete="email" autocapitalize="none" placeholder="가입할 때 등록한 이메일">
       </div>
       <button class="btn-primary" id="btn-find-pw-send" type="button">📧 인증번호 보내기</button>
       <p class="auth-err" id="find-pw-error" hidden></p>
@@ -2209,6 +2254,104 @@
       <p class="auth-err" id="find-pw-save-error" hidden></p>
       <button class="btn-ghost find-back" id="btn-find-pw-back2" type="button">처음으로</button>
     </div>
+  </div>
+</div>
+
+<!-- 내 계정 보안: 이메일 등록·변경 시트 (현재 비밀번호 + 6자리 인증번호) -->
+<div class="backdrop" id="sheet-my-email" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-my-email-title">
+    <div class="sheet-head">
+      <b id="sheet-my-email-title">이메일 등록 · 변경</b>
+      <button class="sheet-close" id="sheet-my-email-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="my-email-step1">
+      <p class="otp-sent" id="my-email-current"></p>
+      <div class="field">
+        <label for="my-email-new">새 이메일</label>
+        <input type="email" id="my-email-new" maxlength="60" autocomplete="email" autocapitalize="none" placeholder="예: name@gmail.com">
+      </div>
+      <div class="field">
+        <label for="my-email-pw">현재 비밀번호</label>
+        <div class="pw-wrap">
+          <input type="password" id="my-email-pw" maxlength="20" autocomplete="current-password" placeholder="현재 비밀번호">
+          <button class="pw-eye" id="toggle-my-email-pw" type="button" data-pw-target="my-email-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-my-email-send" type="button">📧 인증번호 보내기</button>
+      <p class="auth-err" id="my-email-error" hidden></p>
+      <p class="otp-note">새 이메일로 6자리 인증번호를 보내 드려요. 현재 비밀번호가 맞아야 보내고, 인증번호를 확인해야 이메일이 바뀌어요.</p>
+    </div>
+    <div id="my-email-step2" hidden>
+      <p class="otp-sent" id="my-email-sent-to"></p>
+      <div class="field">
+        <label for="my-email-code">인증번호 6자리</label>
+        <input type="text" id="my-email-code" maxlength="6" autocomplete="one-time-code" inputmode="numeric" placeholder="숫자 6자리">
+      </div>
+      <button class="btn-primary" id="btn-my-email-verify" type="button">확인하고 이메일 저장</button>
+      <p class="auth-err" id="my-email-code-error" hidden></p>
+      <p class="otp-note">스팸함도 확인해 주세요. 발신자: 항상하자</p>
+      <button class="btn-ghost otp-resend" id="btn-my-email-resend" type="button">인증번호 다시 보내기</button>
+      <button class="btn-ghost find-back" id="btn-my-email-back" type="button">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 계정 보안: 전화번호 등록·변경 시트 (현재 비밀번호 확인) -->
+<div class="backdrop" id="sheet-my-phone" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-my-phone-title">
+    <div class="sheet-head">
+      <b id="sheet-my-phone-title">전화번호 등록 · 변경</b>
+      <button class="sheet-close" id="sheet-my-phone-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="otp-sent" id="my-phone-current"></p>
+    <div class="field">
+      <label for="my-phone-new">새 전화번호</label>
+      <input type="tel" id="my-phone-new" maxlength="20" autocomplete="tel" placeholder="예: 010-1234-5678">
+    </div>
+    <div class="field">
+      <label for="my-phone-pw">현재 비밀번호</label>
+      <div class="pw-wrap">
+        <input type="password" id="my-phone-pw" maxlength="20" autocomplete="current-password" placeholder="현재 비밀번호">
+        <button class="pw-eye" id="toggle-my-phone-pw" type="button" data-pw-target="my-phone-pw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-my-phone-save" type="button">📱 전화번호 저장</button>
+    <p class="auth-err" id="my-phone-error" hidden></p>
+    <p class="otp-note">현재 비밀번호가 맞아야 바꿀 수 있어요. 다른 계정이 쓰는 번호로는 바꿀 수 없어요.</p>
+  </div>
+</div>
+
+<!-- 내 계정 보안: 비밀번호 변경 시트 (현재 비밀번호 확인) -->
+<div class="backdrop" id="sheet-my-pw" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-my-pw-title">
+    <div class="sheet-head">
+      <b id="sheet-my-pw-title">비밀번호 변경</b>
+      <button class="sheet-close" id="sheet-my-pw-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="my-pw-cur">현재 비밀번호</label>
+      <div class="pw-wrap">
+        <input type="password" id="my-pw-cur" maxlength="20" autocomplete="current-password" placeholder="현재 비밀번호">
+        <button class="pw-eye" id="toggle-my-pw-cur" type="button" data-pw-target="my-pw-cur" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="my-pw-new">새 비밀번호 (4~20자)</label>
+      <div class="pw-wrap">
+        <input type="password" id="my-pw-new" maxlength="20" autocomplete="new-password" placeholder="4~20자">
+        <button class="pw-eye" id="toggle-my-pw-new" type="button" data-pw-target="my-pw-new" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="my-pw-new2">새 비밀번호 확인</label>
+      <div class="pw-wrap">
+        <input type="password" id="my-pw-new2" maxlength="20" autocomplete="new-password" placeholder="한 번 더 입력">
+        <button class="pw-eye" id="toggle-my-pw-new2" type="button" data-pw-target="my-pw-new2" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기"><span class="pw-eye-ico" aria-hidden="true">👁</span></button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-my-pw-save" type="button">🔑 비밀번호 바꾸기</button>
+    <p class="auth-err" id="my-pw-error" hidden></p>
+    <p class="otp-note">현재 비밀번호가 맞아야 바꿀 수 있어요. 바꾸면 다음 로그인부터 새 비밀번호를 써요.</p>
   </div>
 </div>
 
@@ -2380,11 +2523,11 @@
   var BACKUP_FORMAT = 1;
   var BACKUP_MAX_BYTES = 8 * 1024 * 1024;
   /* 공용 서버(Supabase) 연동 (v1.9.7)
-     외부 SDK 없이 fetch 로 REST API(/rest/v1/maeil_users)만 부른다.
+     외부 SDK 없이 fetch 로 REST API(/rest/v1/rpc/maeil_*)만 부른다.
      row 하나가 계정 하나이고, id '__app_config__' 는 앱 전체 설정을 담는다. */
   var CLOUD_URL = 'https://jasnpadmdfnrprstxxor.supabase.co';
   var CLOUD_KEY = 'sb_publishable_lSYATEQzyCbswfHkH8-8sA_bLhIebJY';
-  var CLOUD_TABLE = 'maeil_users';
+  var CLOUD_TABLE = ''; /* RPC 전환: 테이블 직접 호출 없음 */
   var CLOUD_CONFIG_ID = '__app_config__';
   var CLOUD_TIMEOUT_MS = 7000;
   var CLOUD_PUSH_DELAY_MS = 350;
@@ -2536,6 +2679,14 @@
   var findIdBusy = false;
   var findIdTimer = null;
   var findIdSentAt = 0;
+  var myEmailTarget = '';
+  var myEmailPending = '';
+  var myEmailName = '';
+  var myEmailBusy = false;
+  var myEmailTimer = null;
+  var myEmailSentAt = 0;
+  var myPhoneBusy = false;
+  var myPwBusy = false;
   var OTP_RESEND_SECONDS = 60;
   var quizPick = { subject: 'math', level: 1 };
   var quizSession = null;
@@ -4644,7 +4795,7 @@
       cur.pw = hashed;
       if (cur.extraPws) { delete cur.extraPws; }
       persistDb();
-      /* 바뀐 비밀번호 해시를 서버(maeil_users)의 그 계정 row 에 올린다. */
+      /* 비밀번호 변경은 서버 RPC 가 처리한다. */
       noteLocalChange(cur.id);
       cloudQueue(cur.id, 'push');
       var id = cur.id;
@@ -4657,6 +4808,429 @@
         if ($('login-pw').focus) { $('login-pw').focus(); }
       }
       showToast('비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요 🔑');
+    });
+  }
+
+  /* ---------------- 내 계정 보안 (지금 로그인한 본인 계정 전용) ----------------
+     이메일은 현재 비밀번호 + 새 이메일로 받은 6자리 인증번호를 모두 통과해야 바뀌고,
+     전화번호와 비밀번호는 현재 비밀번호가 맞아야 바뀐다. 다른 계정의 연락처는 건드리지 않는다. */
+
+  function maskPhone(raw) {
+    var s = normalizePhone(raw);
+    if (!s) { return ''; }
+    var head = s.length >= 10 ? s.slice(0, 3) : s.slice(0, 2);
+    return head + '-****-****';
+  }
+
+  /* 이메일·전화번호 값이 나(exceptId)가 아닌 다른 계정에 이미 쓰이고 있으면 그 계정 아이디를 돌려준다. */
+  function contactUsedByOther(which, value, exceptId) {
+    var hit = contactOwner(which, value, exceptId);
+    if (hit) { return hit; }
+    var key = findAccountKey(value);
+    if (key && key !== exceptId) { return key; }
+    return '';
+  }
+
+  function maskedEmailText(u) {
+    var em = normalizeEmail(u ? u.email : '');
+    return validEmail(em) ? maskEmail(em) : '미등록';
+  }
+
+  function maskedPhoneText(u) {
+    var ph = normalizePhone(u ? u.phone : '');
+    return validPhone(ph) ? maskPhone(ph) : '미등록';
+  }
+
+  /* 프로필 탭 '내 계정 보안' 카드: 지금 로그인한 계정의 아이디와 연락처 등록 상태를 가려서 보여 준다. */
+  function renderMyAccount() {
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    var idText = currentUser ? ('@' + currentUser) : '-';
+    setNodeText('my-account-id', idText);
+    setNodeText('my-account-email-state', u ? maskedEmailText(u) : '미등록');
+    setNodeText('my-account-phone-state', u ? maskedPhoneText(u) : '미등록');
+  }
+
+  function showMyError(id, msg) {
+    var node = $(id);
+    if (!node) { return; }
+    if (msg) {
+      node.textContent = msg;
+      node.hidden = false;
+    } else {
+      node.textContent = '';
+      node.hidden = true;
+    }
+  }
+
+  /* ---- 이메일 등록·변경 ---- */
+  function stopMyEmailTimer() {
+    if (myEmailTimer) { try { window.clearInterval(myEmailTimer); } catch (e) {} }
+    myEmailTimer = null;
+  }
+
+  function myEmailResendLabel(left) {
+    var btn = $('btn-my-email-resend');
+    if (!btn) { return; }
+    if (left > 0) {
+      btn.disabled = true;
+      btn.textContent = '인증번호 다시 보내기 (' + left + '초)';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '인증번호 다시 보내기';
+    }
+  }
+
+  function startMyEmailCooldown() {
+    stopMyEmailTimer();
+    myEmailSentAt = Date.now();
+    function tick() {
+      var left = Math.max(0, OTP_RESEND_SECONDS - Math.floor((Date.now() - myEmailSentAt) / 1000));
+      myEmailResendLabel(left);
+      if (left <= 0) { stopMyEmailTimer(); }
+    }
+    tick();
+    try {
+      if (window.setInterval) { myEmailTimer = window.setInterval(tick, 1000); }
+    } catch (e) {}
+  }
+
+  function renderMyEmailStep(step) {
+    if ($('my-email-step1')) { $('my-email-step1').hidden = step !== 1; }
+    if ($('my-email-step2')) { $('my-email-step2').hidden = step !== 2; }
+  }
+
+  function resetMyEmailForm(closeToo) {
+    stopMyEmailTimer();
+    myEmailTarget = '';
+    myEmailPending = '';
+    myEmailName = '';
+    myEmailBusy = false;
+    myEmailSentAt = 0;
+    if ($('my-email-new')) { $('my-email-new').value = ''; }
+    if ($('my-email-pw')) { $('my-email-pw').value = ''; }
+    if ($('my-email-code')) { $('my-email-code').value = ''; }
+    if ($('my-email-sent-to')) { $('my-email-sent-to').textContent = ''; }
+    if ($('my-email-current')) { $('my-email-current').textContent = ''; }
+    showMyError('my-email-error', '');
+    showMyError('my-email-code-error', '');
+    if ($('toggle-my-email-pw')) { setPwVisible($('toggle-my-email-pw'), false); }
+    myEmailResendLabel(0);
+    renderMyEmailStep(1);
+    if (closeToo) { closeSheet('sheet-my-email'); }
+  }
+
+  function openMyEmailSheet() {
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showToast('로그인한 계정에서만 바꿀 수 있어요'); return; }
+    resetMyEmailForm(false);
+    if ($('my-email-current')) {
+      $('my-email-current').textContent = '지금 등록된 이메일: ' + maskedEmailText(u);
+    }
+    openSheet('sheet-my-email');
+    try { if ($('my-email-new') && $('my-email-new').focus) { $('my-email-new').focus(); } } catch (e) {}
+  }
+
+  /* 1단계: 새 이메일 형식·중복 확인과 현재 비밀번호 확인을 통과해야 인증번호를 보낸다. */
+  function onMyEmailSend() {
+    if (myEmailBusy) { return Promise.resolve(); }
+    showMyError('my-email-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-email-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-email-error', suspendedMessage(u)); return Promise.resolve(); }
+    var email = normalizeEmail($('my-email-new') ? $('my-email-new').value : '');
+    var pw = $('my-email-pw') ? String($('my-email-pw').value || '') : '';
+    if (!email) { showMyError('my-email-error', '새 이메일을 입력해 주세요'); return Promise.resolve(); }
+    if (!validEmail(email)) { showMyError('my-email-error', '이메일 형식을 확인해 주세요'); return Promise.resolve(); }
+    if (normalizeEmail(u.email) === email) { showMyError('my-email-error', '지금 등록된 이메일과 같아요'); return Promise.resolve(); }
+    if (!pw) { showMyError('my-email-error', '현재 비밀번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = u.id;
+    var btn = $('btn-my-email-send');
+    myEmailBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() {
+      myEmailBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; }
+    }
+    return refreshAccountsForOtp().then(function (ok) {
+      if (!ok) {
+        done();
+        showMyError('my-email-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+        return;
+      }
+      var cur = (db && db.users) ? db.users[myId] : null;
+      if (!cur || currentUser !== myId) {
+        done();
+        showMyError('my-email-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+        return;
+      }
+      if (isSuspendedUser(cur)) { done(); showMyError('my-email-error', suspendedMessage(cur)); return; }
+      if (contactUsedByOther('email', email, myId)) {
+        done();
+        showMyError('my-email-error', '이미 다른 계정이 쓰는 이메일이에요');
+        return;
+      }
+      return passwordMatches(cur, pw).then(function (okPw) {
+        if (!okPw) {
+          done();
+          showMyError('my-email-error', '현재 비밀번호가 맞지 않아요');
+          return;
+        }
+        if (btn) { btn.textContent = '인증번호 보내는 중…'; }
+        var nick = accountNickname(cur);
+        return otpSend(email, nick).then(function (res) {
+          done();
+          if (!res || !res.ok) { showMyError('my-email-error', otpSendErrorText(res)); return; }
+          myEmailTarget = myId;
+          myEmailPending = email;
+          myEmailName = nick;
+          if ($('my-email-code')) { $('my-email-code').value = ''; }
+          if ($('my-email-sent-to')) { $('my-email-sent-to').textContent = maskEmail(email) + ' 로 6자리 인증번호를 보냈어요.'; }
+          showMyError('my-email-code-error', '');
+          renderMyEmailStep(2);
+          startMyEmailCooldown();
+          try { if ($('my-email-code') && $('my-email-code').focus) { $('my-email-code').focus(); } } catch (e) {}
+        });
+      });
+    });
+  }
+
+  function onMyEmailResend() {
+    if (myEmailBusy || !myEmailPending || !myEmailTarget) { return Promise.resolve(); }
+    if (Date.now() - myEmailSentAt < OTP_RESEND_SECONDS * 1000) { return Promise.resolve(); }
+    showMyError('my-email-code-error', '');
+    myEmailBusy = true;
+    var btn = $('btn-my-email-resend');
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    return otpSend(myEmailPending, myEmailName).then(function (res) {
+      myEmailBusy = false;
+      if (!res || !res.ok) {
+        myEmailResendLabel(0);
+        showMyError('my-email-code-error', otpSendErrorText(res));
+        return;
+      }
+      startMyEmailCooldown();
+      showToast('인증번호를 다시 보냈어요');
+    });
+  }
+
+  /* 2단계: 인증번호 확인에 성공했을 때만 이메일을 새 값으로 바꾼다. */
+  function onMyEmailVerify() {
+    if (myEmailBusy) { return Promise.resolve(); }
+    showMyError('my-email-code-error', '');
+    var code = trimText($('my-email-code') ? $('my-email-code').value : '');
+    if (!myEmailPending || !myEmailTarget) {
+      resetMyEmailForm(false);
+      showMyError('my-email-error', '새 이메일과 현재 비밀번호를 입력하고 인증번호를 먼저 받아 주세요');
+      return Promise.resolve();
+    }
+    if (!otpCodeValid(code)) { showMyError('my-email-code-error', '6자리 인증번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = myEmailTarget, email = myEmailPending;
+    var btn = $('btn-my-email-verify');
+    myEmailBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() {
+      myEmailBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '확인하고 이메일 저장'; }
+    }
+    return otpVerify(email, code).then(function (res) {
+      if (!res || !res.ok) { done(); showMyError('my-email-code-error', otpVerifyErrorText(res)); return; }
+      var cur = (db && db.users) ? db.users[myId] : null;
+      if (!cur || currentUser !== myId) {
+        done();
+        showMyError('my-email-code-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+        return;
+      }
+      if (isSuspendedUser(cur)) { done(); showMyError('my-email-code-error', suspendedMessage(cur)); return; }
+      if (contactUsedByOther('email', email, myId)) {
+        done();
+        showMyError('my-email-code-error', '이미 다른 계정이 쓰는 이메일이에요');
+        return;
+      }
+      var had = validEmail(normalizeEmail(cur.email));
+      cur.email = email;
+      persistDb();
+      noteLocalChange(cur.id);
+      cloudQueue(cur.id, 'push');
+      done();
+      stopMyEmailTimer();
+      resetMyEmailForm(true);
+      renderProfile();
+      showToast(had ? '이메일을 바꿨어요 📧' : '이메일을 등록했어요 📧');
+    });
+  }
+
+  /* ---- 전화번호 등록·변경 ---- */
+  function resetMyPhoneForm(closeToo) {
+    myPhoneBusy = false;
+    if ($('my-phone-new')) { $('my-phone-new').value = ''; }
+    if ($('my-phone-pw')) { $('my-phone-pw').value = ''; }
+    if ($('my-phone-current')) { $('my-phone-current').textContent = ''; }
+    showMyError('my-phone-error', '');
+    if ($('toggle-my-phone-pw')) { setPwVisible($('toggle-my-phone-pw'), false); }
+    if (closeToo) { closeSheet('sheet-my-phone'); }
+  }
+
+  function openMyPhoneSheet() {
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showToast('로그인한 계정에서만 바꿀 수 있어요'); return; }
+    resetMyPhoneForm(false);
+    if ($('my-phone-current')) {
+      $('my-phone-current').textContent = '지금 등록된 전화번호: ' + maskedPhoneText(u);
+    }
+    openSheet('sheet-my-phone');
+    try { if ($('my-phone-new') && $('my-phone-new').focus) { $('my-phone-new').focus(); } } catch (e) {}
+  }
+
+  function onMyPhoneSave() {
+    if (myPhoneBusy) { return Promise.resolve(); }
+    showMyError('my-phone-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-phone-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-phone-error', suspendedMessage(u)); return Promise.resolve(); }
+    var phone = normalizePhone($('my-phone-new') ? $('my-phone-new').value : '');
+    var pw = $('my-phone-pw') ? String($('my-phone-pw').value || '') : '';
+    if (!phone) { showMyError('my-phone-error', '새 전화번호를 입력해 주세요'); return Promise.resolve(); }
+    if (!validPhone(phone)) { showMyError('my-phone-error', '전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'); return Promise.resolve(); }
+    if (normalizePhone(u.phone) === phone) { showMyError('my-phone-error', '지금 등록된 전화번호와 같아요'); return Promise.resolve(); }
+    if (!pw) { showMyError('my-phone-error', '현재 비밀번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = u.id;
+    var btn = $('btn-my-phone-save');
+    myPhoneBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() {
+      myPhoneBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '📱 전화번호 저장'; }
+    }
+    /* 서버의 최신 계정 목록을 먼저 받아 와서 중복 검사를 한다(오프라인이면 이 기기 목록으로 견준다). */
+    return refreshAccountsForOtp().then(function () {
+      var cur = (db && db.users) ? db.users[myId] : null;
+      if (!cur || currentUser !== myId) {
+        done();
+        showMyError('my-phone-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+        return;
+      }
+      if (isSuspendedUser(cur)) { done(); showMyError('my-phone-error', suspendedMessage(cur)); return; }
+      if (contactUsedByOther('phone', phone, myId)) {
+        done();
+        showMyError('my-phone-error', '이미 다른 계정이 쓰는 전화번호예요');
+        return;
+      }
+      return passwordMatches(cur, pw).then(function (okPw) {
+        if (!okPw) {
+          done();
+          showMyError('my-phone-error', '현재 비밀번호가 맞지 않아요');
+          return;
+        }
+        var later = (db && db.users) ? db.users[myId] : null;
+        if (!later || currentUser !== myId) {
+          done();
+          showMyError('my-phone-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+          return;
+        }
+        var had = validPhone(normalizePhone(later.phone));
+        later.phone = phone;
+        persistDb();
+        noteLocalChange(later.id);
+        cloudQueue(later.id, 'push');
+        done();
+        resetMyPhoneForm(true);
+        renderProfile();
+        showToast(had ? '전화번호를 바꿨어요 📱' : '전화번호를 등록했어요 📱');
+      });
+    });
+  }
+
+  /* ---- 비밀번호 변경 ---- */
+  function resetMyPwForm(closeToo) {
+    myPwBusy = false;
+    if ($('my-pw-cur')) { $('my-pw-cur').value = ''; }
+    if ($('my-pw-new')) { $('my-pw-new').value = ''; }
+    if ($('my-pw-new2')) { $('my-pw-new2').value = ''; }
+    showMyError('my-pw-error', '');
+    if ($('toggle-my-pw-cur')) { setPwVisible($('toggle-my-pw-cur'), false); }
+    if ($('toggle-my-pw-new')) { setPwVisible($('toggle-my-pw-new'), false); }
+    if ($('toggle-my-pw-new2')) { setPwVisible($('toggle-my-pw-new2'), false); }
+    if (closeToo) { closeSheet('sheet-my-pw'); }
+  }
+
+  function openMyPwSheet() {
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showToast('로그인한 계정에서만 바꿀 수 있어요'); return; }
+    resetMyPwForm(false);
+    openSheet('sheet-my-pw');
+    try { if ($('my-pw-cur') && $('my-pw-cur').focus) { $('my-pw-cur').focus(); } } catch (e) {}
+  }
+
+  function onMyPwSave() {
+    if (myPwBusy) { return Promise.resolve(); }
+    showMyError('my-pw-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-pw-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-pw-error', suspendedMessage(u)); return Promise.resolve(); }
+    var curPw = $('my-pw-cur') ? String($('my-pw-cur').value || '') : '';
+    var nw = $('my-pw-new') ? String($('my-pw-new').value || '') : '';
+    var nw2 = $('my-pw-new2') ? String($('my-pw-new2').value || '') : '';
+    if (!curPw) {
+      showMyError('my-pw-error', '현재 비밀번호를 입력해 주세요');
+      try { if ($('my-pw-cur') && $('my-pw-cur').focus) { $('my-pw-cur').focus(); } } catch (e) {}
+      return Promise.resolve();
+    }
+    if (!validPw(nw)) {
+      showMyError('my-pw-error', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요');
+      try { if ($('my-pw-new') && $('my-pw-new').focus) { $('my-pw-new').focus(); } } catch (e) {}
+      return Promise.resolve();
+    }
+    if (nw !== nw2) {
+      showMyError('my-pw-error', '새 비밀번호가 서로 달라요. 다시 입력해 주세요');
+      try { if ($('my-pw-new2') && $('my-pw-new2').focus) { $('my-pw-new2').focus(); } } catch (e) {}
+      return Promise.resolve();
+    }
+    var myId = u.id;
+    var btn = $('btn-my-pw-save');
+    myPwBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() {
+      myPwBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🔑 비밀번호 바꾸기'; }
+    }
+    return passwordMatches(u, curPw).then(function (okPw) {
+      if (!okPw) {
+        done();
+        showMyError('my-pw-error', '현재 비밀번호가 맞지 않아요');
+        return;
+      }
+      var cur = (db && db.users) ? db.users[myId] : null;
+      if (!cur || currentUser !== myId) {
+        done();
+        showMyError('my-pw-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+        return;
+      }
+      if (isSuspendedUser(cur)) { done(); showMyError('my-pw-error', suspendedMessage(cur)); return; }
+      return passwordMatches(cur, nw).then(function (same) {
+        if (same) {
+          done();
+          showMyError('my-pw-error', '지금 쓰는 비밀번호와 같아요. 다른 비밀번호로 정해 주세요');
+          return;
+        }
+        return hashPassword(nw).then(function (hashed) {
+          var latest = (db && db.users) ? db.users[myId] : null;
+          if (!latest || currentUser !== myId) {
+            done();
+            showMyError('my-pw-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.');
+            return;
+          }
+          if (isSuspendedUser(latest)) { done(); showMyError('my-pw-error', suspendedMessage(latest)); return; }
+          latest.pw = hashed;
+          if (latest.extraPws) { delete latest.extraPws; }
+          persistDb();
+          noteLocalChange(latest.id);
+          cloudQueue(latest.id, 'push');
+          done();
+          resetMyPwForm(true);
+          renderProfile();
+          showToast('비밀번호를 바꿨어요 🔑');
+        });
+      });
     });
   }
 
@@ -5505,6 +6079,9 @@
     }
     resetFindIdForm(false);
     resetFindPwForm(false);
+    resetMyEmailForm(true);
+    resetMyPhoneForm(true);
+    resetMyPwForm(true);
     closeSheet('sheet-find-id');
     closeSheet('sheet-find-pw');
     resetPwToggles();
@@ -5709,6 +6286,9 @@
     closeSheet('sheet-social');
     closeSheet('sheet-find-id');
     closeSheet('sheet-find-pw');
+    resetMyEmailForm(true);
+    resetMyPhoneForm(true);
+    resetMyPwForm(true);
     closeSheet('confirm');
     confirmHandler = null;
     applyShopTheme();
@@ -7535,7 +8115,7 @@
     return n;
   }
 
-  /* 실제 서버(maeil_users)에서 읽어 온 모든 계정 — __ 시스템 row 와 정지 계정은 뺀다. */
+  /* 공개 프로필 RPC 에서 읽어 온 모든 계정 — __ 시스템 row 와 정지 계정은 뺀다. */
   function rankEntries() {
     var out = [], k, u, st, today = todayISO();
     if (!db || !db.users) { return out; }
@@ -7672,7 +8252,7 @@
   }
 
   /* ---------------- 친구 대화 (v2.2.0) ----------------
-     방 하나가 공용 서버(maeil_users)의 row 하나다. id 는 '__chat__:아이디1:아이디2'(두 아이디를 정렬해 붙임).
+     방 하나가 공용 서버의 채팅 row 하나다. id 는 '__chat__:아이디1:아이디2'(두 아이디를 정렬해 붙임).
      계정 아이디는 ':' 를 쓸 수 없으므로 이 id 는 validUserId 에 걸리지 않는다. 그래서 서버 목록을 계정으로
      읽는 쪽(cloudApplyRows·친구 추가 검색·순위)에서는 계정으로 취급되지 않고 친구 목록에도 섞이지 않는다. */
   var CHAT_PREFIX = '__chat__:';
@@ -8190,7 +8770,7 @@
 
 
   /* ---------------- 친구 요청 · 수락 (v2.2.1) ----------------
-     요청 하나가 공용 서버(maeil_users)의 row 하나다. id 는 '__freq__:보낸아이디:받는아이디'.
+     요청 하나가 공용 서버의 친구요청 row 하나다. id 는 '__freq__:보낸아이디:받는아이디'.
      data = { kind:'freq', from, to, status:'pending'|'accepted', updatedAt }.
      계정 아이디에는 ':' 를 쓸 수 없으므로 이 row 는 validUserId 에 걸리지 않고, 친구 목록·친구 추가 검색·
      순위·계정 목록 어디에도 계정으로 섞이지 않는다(__chat__ 과 같은 방식).
@@ -10500,6 +11080,7 @@
     renderAdminValues();
     refreshBackupSummary();
     renderDeviceLock();
+    renderMyAccount();
   }
 
   function saveProfile() {
@@ -10861,24 +11442,42 @@
   }
 
   /* 선택한 계정의 이메일·전화번호를 관리자가 보고 고칠 수 있게 채운다. */
-  /* v1.0.0 보안: 관리 카드에서도 이메일·전화번호는 보여 주지 않는다 */
   function renderAdminContact() {
-    if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '숨김'; }
+    var u = adminTargetUser();
+    if (!u) {
+      if ($('admin-email-input')) { $('admin-email-input').value = ''; }
+      if ($('admin-phone-input')) { $('admin-phone-input').value = ''; }
+      if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '없음'; }
+      return;
+    }
+    if ($('admin-email-input')) { $('admin-email-input').value = u.email || ''; }
+    if ($('admin-phone-input')) { $('admin-phone-input').value = u.phone ? formatPhone(u.phone) : ''; }
+    if ($('admin-contact-chip')) {
+      $('admin-contact-chip').textContent = (u.email || u.phone) ? '로그인에 쓰는 중' : '없음';
+    }
   }
 
   function onAdminContactApply() {
-    if (!$('admin-email-input')) { return; }   /* v1.0.0 보안: 이메일·전화번호 편집 제거 */
     if (!requireAdmin()) { return; }
     if (adminTargetBlocked()) { return; }
     var u = adminTargetUser();
     if (!u) { return; }
     var email = normalizeEmail($('admin-email-input') ? $('admin-email-input').value : '');
     var phone = normalizePhone($('admin-phone-input') ? $('admin-phone-input').value : '');
+    var hadEmail = normalizeEmail(u.email), hadPhone = normalizePhone(u.phone);
+    if (!email && !phone && !hadEmail && !hadPhone) {
+      showToast('저장할 이메일이나 전화번호를 입력해 주세요');
+      return;
+    }
+    if (email === hadEmail && phone === hadPhone) {
+      showToast('바뀐 내용이 없어요');
+      return;
+    }
     if (email && !validEmail(email)) {
       showToast('이메일 형식을 확인해 주세요');
       return;
     }
-    if (email && contactOwner('email', email, u.id)) {
+    if (email && contactUsedByOther('email', email, u.id)) {
       showToast('이미 다른 계정이 쓰는 이메일이에요');
       return;
     }
@@ -10886,17 +11485,20 @@
       showToast('전화번호 형식을 확인해 주세요 (예: 010-1234-5678)');
       return;
     }
-    if (phone && contactOwner('phone', phone, u.id)) {
+    if (phone && contactUsedByOther('phone', phone, u.id)) {
       showToast('이미 다른 계정이 쓰는 전화번호예요');
       return;
     }
-    u.email = email;
-    u.phone = phone;
+    var cur = (db && db.users) ? db.users[u.id] : null;
+    if (!cur) { return; }
+    if (email) { cur.email = email; } else { delete cur.email; }
+    if (phone) { cur.phone = phone; } else { delete cur.phone; }
     persistDb();
-    cloudQueue(u.id, 'push');
+    noteLocalChange(cur.id);
+    cloudQueue(cur.id, 'push');
     renderAdminContact();
     renderAdminTargetSummary();
-    showToast(u.id + ' 계정의 이메일·전화번호를 저장했어요');
+    showToast(cur.id + ' 계정의 이메일·전화번호를 저장했어요');
   }
 
   function onAdminTargetChange() {
@@ -11538,6 +12140,9 @@
     closeSheet('sheet-social');
     closeSheet('sheet-find-id');
     closeSheet('sheet-find-pw');
+    resetMyEmailForm(true);
+    resetMyPhoneForm(true);
+    resetMyPwForm(true);
     closeSheet('confirm');
     confirmHandler = null;
   }
@@ -12211,6 +12816,53 @@
     bind('btn-find-pw-back', 'click', function () { resetFindPwForm(false); });
     bind('btn-find-pw-back2', 'click', function () { resetFindPwForm(false); });
 
+    /* 내 계정 보안 */
+    bind('btn-my-email-open', 'click', openMyEmailSheet);
+    bind('btn-my-phone-open', 'click', openMyPhoneSheet);
+    bind('btn-my-pw-open', 'click', openMyPwSheet);
+    bind('sheet-my-email-close', 'click', function () { resetMyEmailForm(true); });
+    bind('sheet-my-email', 'click', function (ev) {
+      if (ev && ev.target === this) { resetMyEmailForm(true); }
+    });
+    bind('btn-my-email-send', 'click', guardDeviceAuth('이메일 변경', onMyEmailSend));
+    bind('my-email-pw', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        guardDeviceAuth('이메일 변경', onMyEmailSend)();
+      }
+    });
+    bind('btn-my-email-verify', 'click', guardDeviceAuth('이메일 변경', onMyEmailVerify));
+    bind('my-email-code', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        guardDeviceAuth('이메일 변경', onMyEmailVerify)();
+      }
+    });
+    bind('btn-my-email-resend', 'click', onMyEmailResend);
+    bind('btn-my-email-back', 'click', function () { resetMyEmailForm(false); });
+    bind('sheet-my-phone-close', 'click', function () { resetMyPhoneForm(true); });
+    bind('sheet-my-phone', 'click', function (ev) {
+      if (ev && ev.target === this) { resetMyPhoneForm(true); }
+    });
+    bind('btn-my-phone-save', 'click', guardDeviceAuth('전화번호 변경', onMyPhoneSave));
+    bind('my-phone-pw', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        guardDeviceAuth('전화번호 변경', onMyPhoneSave)();
+      }
+    });
+    bind('sheet-my-pw-close', 'click', function () { resetMyPwForm(true); });
+    bind('sheet-my-pw', 'click', function (ev) {
+      if (ev && ev.target === this) { resetMyPwForm(true); }
+    });
+    bind('btn-my-pw-save', 'click', guardDeviceAuth('비밀번호 변경', onMyPwSave));
+    bind('my-pw-new2', 'keydown', function (ev) {
+      if (ev && ev.key === 'Enter') {
+        if (ev.preventDefault) { ev.preventDefault(); }
+        guardDeviceAuth('비밀번호 변경', onMyPwSave)();
+      }
+    });
+
     /* 간편 로그인 */
     bind('btn-social-google', 'click', function () { openSocial('google'); });
     bind('btn-social-naver', 'click', function () { openSocial('naver'); });
@@ -12230,7 +12882,7 @@
 
     /* 관리(관리자 계정 전용) */
     bind('admin-target', 'change', onAdminTargetChange);
-    bind('btn-admin-contact-apply', 'click', onAdminContactApply);
+    bind('btn-admin-contact-apply', 'click', guardDeviceAuth('연락처 변경', onAdminContactApply));
     bind('btn-points-plus', 'click', function () { onPointsAdjust(1); });
     bind('btn-points-minus', 'click', function () { onPointsAdjust(-1); });
     bind('btn-points-set', 'click', onPointsSet);
@@ -12299,6 +12951,9 @@
           closeSheet('sheet-social');
           closeSheet('sheet-find-id');
           closeSheet('sheet-find-pw');
+          resetMyEmailForm(true);
+          resetMyPhoneForm(true);
+          resetMyPwForm(true);
           closeSheet('sheet-backup');
           closeSheet('confirm');
           confirmHandler = null;
@@ -12335,6 +12990,9 @@
     closeSheet('sheet-social');
     closeSheet('sheet-find-id');
     closeSheet('sheet-find-pw');
+    resetMyEmailForm(true);
+    resetMyPhoneForm(true);
+    resetMyPwForm(true);
     closeSheet('sheet-backup');
     closeSheet('confirm');
     confirmHandler = null;
@@ -12373,6 +13031,8 @@
     persistDb();
     applyAppConfig();
 
+    var hadOldSession = !!db.session && !sessionGet();
+    if (hadOldSession) { db.session = ''; }
     var session = db.session;
     /* 이전에 로그인해 둔 세션이라도 그 계정이 정지됐으면 바로 끊는다. */
     var keptSuspendMsg = '';
@@ -12470,6 +13130,22 @@
         resetFindIdForm: resetFindIdForm,
         resetFindPwForm: resetFindPwForm,
         otp: { send: otpSend, verify: otpVerify },
+        myAccount: {
+          render: renderMyAccount,
+          openEmail: openMyEmailSheet,
+          openPhone: openMyPhoneSheet,
+          openPw: openMyPwSheet,
+          sendEmail: guardDeviceAuth('이메일 변경', onMyEmailSend),
+          resendEmail: onMyEmailResend,
+          verifyEmail: guardDeviceAuth('이메일 변경', onMyEmailVerify),
+          savePhone: guardDeviceAuth('전화번호 변경', onMyPhoneSave),
+          savePw: guardDeviceAuth('비밀번호 변경', onMyPwSave),
+          resetEmail: resetMyEmailForm,
+          resetPhone: resetMyPhoneForm,
+          resetPw: resetMyPwForm,
+          maskPhone: maskPhone
+        },
+        adminContact: { render: renderAdminContact, apply: onAdminContactApply },
         normalizePhone: normalizePhone,
         formatPhone: formatPhone,
         contactOwner: contactOwner,
@@ -12691,6 +13367,7 @@
     if (!currentUser) {
       showAuth('login');
       if (keptSuspendMsg) { showAuthError('login', keptSuspendMsg); }
+      if (hadOldSession) { showAuthError('login', '보안 업데이트로 다시 로그인해 주세요'); }
       startTimerLoop();
       try {
         if (window.setInterval) { window.setInterval(refreshDayTick, 60000); }
@@ -12714,6 +13391,1864 @@
       if (window.setInterval) { window.setInterval(refreshDayTick, 60000); }
     } catch (e) {}
     cloudBoot();
+  }
+
+  /* ========================================================================
+     RLS + RPC 전환층 (이 블록의 함수 선언이 앞의 같은 이름 함수를 덮어쓴다)
+     - 모든 서버 통신은 /rest/v1/rpc/maeil_* 만 사용한다.
+     - 세션 토큰은 localStorage 의 전용 키에만 보관한다.
+     ======================================================================== */
+  var RLS_SESSION_KEY = 'hangsanghaja.session.v1';
+  var rlsFindIdAccess = '';
+  var rlsFindPwAccess = '';
+  var rlsAdminLoading = {};
+
+  function sessionGet() {
+    try {
+      var raw = window.localStorage.getItem(RLS_SESSION_KEY);
+      if (!raw) { return null; }
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || typeof obj.token !== 'string' || !obj.token) { return null; }
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function sessionSet(token, userId, expiresAt) {
+    try {
+      window.localStorage.setItem(RLS_SESSION_KEY, JSON.stringify({
+        token: String(token || ''),
+        user_id: String(userId || ''),
+        expires_at: String(expiresAt || ''),
+        saved_at: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function sessionClear() {
+    try { window.localStorage.removeItem(RLS_SESSION_KEY); } catch (e) {}
+  }
+
+  function authToken() {
+    var s = sessionGet();
+    return (s && s.token) ? s.token : '';
+  }
+
+  function rpcCall(name, args, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      if (cloudOff() && !opts.force) { resolve({ ok: false, off: true, status: 0, data: null }); return; }
+      if (typeof window.fetch !== 'function') { resolve({ ok: false, off: true, status: 0, data: null }); return; }
+      var headers = {
+        'apikey': CLOUD_KEY,
+        'Authorization': 'Bearer ' + (opts.bearer || CLOUD_KEY),
+        'Content-Type': 'application/json'
+      };
+      var controller = null, timer = null;
+      var req = { method: 'POST', headers: headers, cache: 'no-store', body: JSON.stringify(args || {}) };
+      try {
+        if (window.AbortController) {
+          controller = new window.AbortController();
+          req.signal = controller.signal;
+          timer = window.setTimeout(function () { try { controller.abort(); } catch (e) {} }, CLOUD_TIMEOUT_MS);
+        }
+        window.fetch(CLOUD_URL + '/rest/v1/rpc/' + encodeURIComponent(name), req).then(function (res) {
+          if (timer) { window.clearTimeout(timer); }
+          if (!res) { resolve({ ok: false, status: 0, data: null }); return; }
+          var status = res.status;
+          var parse = function () {
+            try {
+              res.text().then(function (txt) {
+                var data = null;
+                if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+                resolve({ ok: !!res.ok, status: status, data: data });
+              }, function () { resolve({ ok: !!res.ok, status: status, data: null }); });
+            } catch (e) { resolve({ ok: !!res.ok, status: status, data: null }); }
+          };
+          parse();
+        }, function () {
+          if (timer) { window.clearTimeout(timer); }
+          resolve({ ok: false, offline: true, status: 0, data: null });
+        });
+      } catch (e) {
+        if (timer) { window.clearTimeout(timer); }
+        resolve({ ok: false, status: 0, data: null });
+      }
+    });
+  }
+
+  function rpcErrorOf(res) {
+    if (!res || res.off || res.offline || res.status === 0) { return 'network'; }
+    if (res.data && typeof res.data === 'object' && res.data.error) { return String(res.data.error); }
+    return 'http_' + (res ? res.status : 0);
+  }
+
+  function rpcOkData(res) {
+    if (!res || !res.ok) { return null; }
+    if (res.data && typeof res.data === 'object' && res.data.ok === false) { return null; }
+    return res.data;
+  }
+
+  function publicStateOf(p) {
+    var today = todayISO();
+    var st = defaultState(today);
+    var streak = Math.max(0, Math.floor(num(p && p.streak, 0)));
+    var i, d;
+    st.me = {
+      name: trimText(p && p.name) || (p && p.id) || '친구',
+      avatar: (p && p.avatar) || '🙂',
+      status: typeof (p && p.status) === 'string' ? p.status : ''
+    };
+    st.points = (p && p.points !== undefined) ? p.points : 0;
+    st.pointsInf = !!(p && p.pointsInf);
+    st.xp = positiveInt(p && p.xp, 0);
+    st.boost = defaultBoost();
+    st.boost.infinite = !!(p && p.boostInfinite);
+    st.shop = defaultShop();
+    st.shop.equippedTitle = (p && p.title) ? String(p.title) : '';
+    st.checkins = {};
+    if (p && p.checkedToday) {
+      for (i = 0; i < streak; i++) { d = addDaysISO(today, -i); st.checkins[d] = { at: 1, points: 0 }; }
+      st.checkins[today] = { at: 1, points: 0 };
+    } else if (streak > 0) {
+      for (i = 0; i < streak; i++) { d = addDaysISO(today, -1 - i); st.checkins[d] = { at: 1, points: 0 }; }
+    }
+    st.longestStreak = streak;
+    if (positiveInt(p && p.quizSets, 0) > 0) {
+      st.quiz = { days: { 'pub': { 'x:1': { sets: positiveInt(p.quizSets, 0) } } } };
+    }
+    return st;
+  }
+
+  function applyPublicProfiles(rows) {
+    if (!(rows instanceof Array) || !db || !db.users) { return false; }
+    var seen = {}, changed = false, i, p, id, rec, st, k;
+    for (i = 0; i < rows.length; i++) {
+      p = rows[i];
+      if (!p || typeof p.id !== 'string' || !p.id) { continue; }
+      id = p.id;
+      if (id.indexOf('__') === 0) { continue; }
+      seen[id] = true;
+      if (currentUser && id === currentUser) {
+        if (db.users[id]) { db.users[id].pub = p; }
+        continue;
+      }
+      rec = db.users[id];
+      st = publicStateOf(p);
+      if (!rec) {
+        rec = makeUser(id, '', st, { suspended: p.suspended === true });
+        db.users[id] = rec;
+        changed = true;
+      } else {
+        if (!rec.state || cloudStable(rec.state) !== cloudStable(st)) { rec.state = st; changed = true; }
+        if (!!rec.suspended !== !!p.suspended) { rec.suspended = p.suspended === true; changed = true; }
+        rec.pw = '';
+        delete rec.extraPws;
+        delete rec.email;
+        delete rec.phone;
+      }
+      rec.pub = p;
+      rec.isPublic = true;
+    }
+    for (k in db.users) {
+      if (!hasOwn(db.users, k)) { continue; }
+      if (k === currentUser || seen[k]) { continue; }
+      if (db.users[k] && db.users[k].isPublic === true) { delete db.users[k]; changed = true; }
+    }
+    return changed;
+  }
+
+  function applyOwnUserFromServer(u, expiresAt) {
+    if (!u || typeof u !== 'object' || !u.id || !db || !db.users) { return null; }
+    var id = resolveAccountId(u.id);
+    var prev = db.users[id];
+    var st = normalizeState(u.state, todayISO());
+    if (isOwnerId(id)) { ensureOwnerBoost(st); }
+    var rec = makeUser(id, '', st, {
+      provider: u.provider, handle: u.handle, email: u.email, phone: u.phone,
+      suspended: u.suspended, suspendedAt: u.suspendedAt, suspendReason: u.suspendReason
+    });
+    rec.createdAt = num(u.createdAt, rec.createdAt);
+    rec.pw = '';
+    if (prev) {
+      if (prev.pub) { rec.pub = prev.pub; }
+      if (prev.admin) { rec.admin = prev.admin; }
+    }
+    db.users[id] = rec;
+    if (currentUser === id) { state = rec.state; }
+    return rec;
+  }
+
+  function applyAppConfigRpc(cfg) {
+    if (!db) { return false; }
+    var next = normalizeAppConfig(cfg);
+    if (cloudStable(next) !== cloudStable(db.appConfig)) {
+      db.appConfig = next;
+      return true;
+    }
+    return false;
+  }
+
+  function applyFriendRecords(records) {
+    if (!(records instanceof Array) || !currentUser || !db) { return false; }
+    var changed = false, seen = {}, i, rec, store = freqStore(), k, cur;
+    for (i = 0; i < records.length; i++) {
+      rec = records[i];
+      if (!rec || typeof rec.id !== 'string') { continue; }
+      seen[rec.id] = true;
+      if (freqMergeInto(rec.id, { from: rec.from, to: rec.to, status: rec.status, updatedAt: rec.updatedAt })) { changed = true; }
+    }
+    for (k in store) {
+      if (!hasOwn(store, k)) { continue; }
+      cur = store[k];
+      if (!cur || (cur.from !== currentUser && cur.to !== currentUser)) { continue; }
+      if (seen[k] || cur.localOnly === true) { continue; }
+      delete store[k];
+      changed = true;
+    }
+    return changed;
+  }
+
+  function applyChatRooms(rooms) {
+    if (!(rooms instanceof Array) || !currentUser) { return false; }
+    var changed = false, i, room;
+    for (i = 0; i < rooms.length; i++) {
+      room = rooms[i];
+      if (!room || !isChatRowId(room.room_id)) { continue; }
+      if (chatMergeInto(room.room_id, room.msgs instanceof Array ? room.msgs : [])) { changed = true; }
+    }
+    return changed;
+  }
+
+  function rlsExpireSession(msg) {
+    sessionClear();
+    cloudState.queue = {};
+    if (chatState.room) { try { chatClose(); } catch (e) {} }
+    db.session = '';
+    db.manualLogout = false;
+    currentUser = '';
+    state = null;
+    quizSession = null;
+    profileDirty = false;
+    persistDb();
+    applyAdminUI();
+    showAuth('login');
+    resetPwToggles();
+    if (msg) { showAuthError('login', msg); }
+  }
+
+  function rlsSetCloudKnown() {
+    if (!db) { return; }
+    if (state && currentUser) { cloudState.known[currentUser] = cloudStable(state); }
+    cloudState.known[CLOUD_CONFIG_ID] = cloudStable(normalizeAppConfig(db.appConfig));
+  }
+
+  /* ---------------- 동기화 계층 (RPC 전용) ---------------- */
+  function cloudRequest() {
+    return Promise.resolve({ ok: false, error: 'direct_table_disabled' });
+  }
+
+  function cloudUpsertRow() { return Promise.resolve(false); }
+  function cloudDeleteRow() { return Promise.resolve(false); }
+  function cloudPushConfig() { return Promise.resolve(true); }
+
+  function cloudQueue(id, kind) {
+    if (!db || !id) { return; }
+    if (id !== CLOUD_CONFIG_ID && id !== currentUser) { return; }
+    cloudState.queue[id] = kind || 'push';
+    if (cloudOff() || !cloudState.armed) { return; }
+    if (cloudState.queueTimer) { return; }
+    cloudState.queueTimer = window.setTimeout(function () {
+      cloudState.queueTimer = null;
+      cloudFlushQueue();
+    }, CLOUD_PUSH_DELAY_MS);
+  }
+
+  function noteLocalChange(id) {
+    if (!db || !id || !cloudState.armed || cloudOff()) { return; }
+    if (id !== CLOUD_CONFIG_ID && id !== currentUser) { return; }
+    db.syncAt = (db.syncAt && typeof db.syncAt === 'object') ? db.syncAt : {};
+    db.syncAt[id] = Date.now();
+    persistDb();
+    cloudQueue(id, 'push');
+  }
+
+  function cloudAddDelete(id) {
+    if (!db || !id) { return; }
+    var list = (db.syncDeletes instanceof Array) ? db.syncDeletes.slice() : [];
+    if (list.indexOf(id) < 0) { list.push(id); }
+    db.syncDeletes = list.slice(-200);
+    persistDb();
+  }
+
+  function cloudFlushQueue() {
+    if (!db || cloudOff()) { return Promise.resolve(true); }
+    var token = authToken();
+    var ids = [], k, i;
+    for (k in cloudState.queue) { if (hasOwn(cloudState.queue, k)) { ids.push(k); } }
+    if (!ids.length) { return Promise.resolve(true); }
+    if (!token) { cloudState.queue = {}; return Promise.resolve(false); }
+    var jobs = [];
+    for (i = 0; i < ids.length; i++) {
+      (function (id) {
+        delete cloudState.queue[id];
+        if (id === CLOUD_CONFIG_ID) {
+          jobs.push(rpcCall('maeil_save_app_config', { p_token: token, p_config: normalizeAppConfig(db.appConfig) }).then(function (res) {
+            var d = rpcOkData(res);
+            if (d && d.config) { cloudState.known[CLOUD_CONFIG_ID] = cloudStable(normalizeAppConfig(d.config)); }
+            else if (rpcErrorOf(res) === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+            return !!d;
+          }));
+          return;
+        }
+        if (id === currentUser && state) {
+          var snapshot = state;
+          jobs.push(rpcCall('maeil_save_my_state', { p_token: token, p_state: snapshot }).then(function (res) {
+            var d = rpcOkData(res);
+            if (d && d.state) {
+              var ns = normalizeState(d.state, todayISO());
+              if (isOwnerId(currentUser)) { ensureOwnerBoost(ns); }
+              if (currentUser && db.users[currentUser] && cloudStable(ns) !== cloudStable(state)) {
+                state = db.users[currentUser].state = ns;
+                persistDb();
+                cloudRenderAfterPull();
+              }
+              cloudState.known[currentUser] = cloudStable(state);
+              cloudSetStatus('ok');
+              return true;
+            }
+            var err = rpcErrorOf(res);
+            if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return false; }
+            if (res && res.data && res.data.state) {
+              var rs = normalizeState(res.data.state, todayISO());
+              if (isOwnerId(currentUser)) { ensureOwnerBoost(rs); }
+              if (currentUser && db.users[currentUser]) {
+                state = db.users[currentUser].state = rs;
+                persistDb();
+                cloudRenderAfterPull();
+              }
+              if (err === 'forbidden_state_field') { showToast('보호된 항목은 서버에서 바뀌지 않았어요'); }
+              return false;
+            }
+            cloudSetStatus('off');
+            return false;
+          }));
+          return;
+        }
+      })(ids[i]);
+    }
+    if (!jobs.length) { return Promise.resolve(true); }
+    return Promise.all(jobs).then(function () { return true; }, function () { return false; });
+  }
+
+  function cloudPullNow() {
+    if (cloudOff() || !db) { cloudState.pulled = true; return Promise.resolve(false); }
+    if (cloudState.inflight) { return cloudState.inflight; }
+    cloudSetStatus('sync');
+    var token = authToken();
+    var jobs = [rpcCall('maeil_get_public_profiles', {}), rpcCall('maeil_get_app_config', {})];
+    if (token) {
+      jobs.push(rpcCall('maeil_me', { p_token: token }));
+      jobs.push(rpcCall('maeil_friend_list', { p_token: token }));
+      jobs.push(rpcCall('maeil_chat_previews', { p_token: token }));
+    }
+    cloudState.inflight = Promise.all(jobs).then(function (res) {
+      cloudState.inflight = null;
+      cloudState.pulled = true;
+      cloudState.lastPullAt = Date.now();
+      var changed = false, okAny = false;
+      var pub = res[0], cfg = res[1], me = res[2], fr = res[3], chats = res[4];
+      if (pub && pub.ok && pub.data instanceof Array) { okAny = true; if (applyPublicProfiles(pub.data)) { changed = true; } }
+      if (cfg && cfg.ok) { okAny = true; if (applyAppConfigRpc(cfg.data || {})) { changed = true; } }
+      if (token && me) {
+        var md = me.data || {};
+        if (me.ok && md.ok === false) {
+          if (md.error === 'invalid_session' || md.error === 'suspended') {
+            cloudSetStatus('off');
+            rlsExpireSession(md.error === 'suspended' ? (md.message || SUSPEND_MSG) : '세션이 만료됐어요. 다시 로그인해 주세요.');
+            return false;
+          }
+        } else if (me.ok && md.ok === true && md.user) {
+          okAny = true;
+          applyOwnUserFromServer(md.user, md.expires_at);
+          if (changed) { cloudRenderAfterPull(); }
+          changed = false;
+        }
+      }
+      if (token && fr && fr.ok && fr.data && fr.data.ok && fr.data.records instanceof Array) {
+        if (applyFriendRecords(fr.data.records)) { changed = true; }
+      }
+      if (token && chats && chats.ok && chats.data && chats.data.ok && chats.data.rooms instanceof Array) {
+        if (applyChatRooms(chats.data.rooms)) { changed = true; }
+      }
+      if (changed) {
+        persistDb();
+        if (currentUser) { cloudRenderAfterPull(); } else { applyAppConfig(); }
+      }
+      cloudSetStatus(okAny ? 'ok' : 'off');
+      return okAny;
+    }, function () {
+      cloudState.inflight = null;
+      cloudSetStatus('off');
+      return false;
+    });
+    return cloudState.inflight;
+  }
+
+  function cloudRefreshSoon() {
+    if (cloudOff() || !cloudState.pulled) { return; }
+    var now = Date.now();
+    if (now - cloudState.lastPullAt < CLOUD_PULL_MIN_GAP_MS) { return; }
+    cloudState.lastPullAt = now;
+    cloudPullNow();
+  }
+
+  function cloudPushAll() {
+    if (!db || cloudOff()) { return Promise.resolve(false); }
+    cloudQueue(currentUser, 'push');
+    if (isAdminAccount()) { cloudQueue(CLOUD_CONFIG_ID, 'push'); }
+    return cloudFlushQueue();
+  }
+
+  function cloudBoot() {
+    cloudState.armed = true;
+    cloudSetStatus(cloudOff() ? 'off' : 'idle');
+    if (cloudOff()) { cloudState.pulled = true; return; }
+    cloudPullNow().then(function (ok) {
+      if (ok) { rlsSetCloudKnown(); cloudSetStatus('ok'); }
+    }, function () { cloudSetStatus('off'); });
+    try {
+      if (window.setInterval) {
+        window.setInterval(function () {
+          if (document.hidden) { return; }
+          cloudPullNow();
+        }, CLOUD_POLL_MS);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- 로그인 · 가입 · 로그아웃 ---------------- */
+  function rlsEnterSession(token, user, expiresAt, toastMsg) {
+    sessionSet(token, user.id, expiresAt);
+    var rec = applyOwnUserFromServer(user, expiresAt);
+    if (!rec) { return false; }
+    currentUser = rec.id;
+    db.session = currentUser;
+    db.manualLogout = false;
+    state = db.users[currentUser].state = normalizeState(db.users[currentUser].state, todayISO());
+    if (isOwnerId(currentUser)) { ensureOwnerBoost(state); }
+    quizSession = null;
+    profileDirty = false;
+    calView = currentMonth();
+    lastDay = todayISO();
+    state.lastOpen = lastDay;
+    persistDb();
+    maintainShields();
+    clearAuthForms();
+    hideAuth();
+    renderAvatarGrids();
+    renderAll();
+    setFriendView('list');
+    switchTab('checkin');
+    applyAdminUI();
+    startTimerLoop();
+    timerTargetHit = timerReached();
+    cloudState.pulled = true;
+    cloudPullNow();
+    if (toastMsg) { showToast(toastMsg); }
+    return true;
+  }
+
+  function rlsLocalLoginFallback(entered, pw) {
+    var id = findAccountKey(entered);
+    var user = (db && db.users && id) ? db.users[id] : null;
+    if (!user) {
+      showAuthError('login', '아이디·이메일·전화번호 또는 비밀번호가 맞지 않아요');
+      return;
+    }
+    passwordMatches(user, pw).then(function (ok) {
+      if (!ok) {
+        showAuthError('login', '아이디·이메일·전화번호 또는 비밀번호가 맞지 않아요');
+        if ($('login-pw')) { $('login-pw').value = ''; }
+        return;
+      }
+      if (isSuspendedUser(user)) { showAuthError('login', suspendedMessage(user)); return; }
+      loginAs(id);
+      showToast(user.state.me.name + ' 님, 반가워요 🍀');
+    });
+  }
+
+  function doLogin() {
+    var entered = trimText($('login-id') ? $('login-id').value : '');
+    var pw = $('login-pw') ? String($('login-pw').value || '') : '';
+    if (!entered || !pw) {
+      showAuthError('login', '아이디와 비밀번호를 입력해 주세요');
+      return Promise.resolve(false);
+    }
+    showAuthError('login', '');
+    if (cloudOff()) { rlsLocalLoginFallback(entered, pw); return Promise.resolve(true); }
+    var btn = $('btn-login');
+    if (btn) { btn.disabled = true; }
+    return rpcCall('maeil_login', { p_identifier: entered, p_pw: pw }).then(function (res) {
+      if (btn) { btn.disabled = false; }
+      if (res && (res.offline || res.off)) {
+        showAuthError('login', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+        return false;
+      }
+      var data = res && res.data ? res.data : {};
+      if (!res || !res.ok) {
+        showAuthError('login', '지금은 로그인할 수 없어요. 잠시 뒤 다시 시도해 주세요.');
+        return false;
+      }
+      if (!data.ok) {
+        if (data.error === 'suspended') {
+          showAuthError('login', data.message || SUSPEND_MSG);
+        } else {
+          showAuthError('login', '아이디·이메일·전화번호 또는 비밀번호가 맞지 않아요');
+          if ($('login-pw')) {
+            $('login-pw').value = '';
+            if ($('login-pw').focus) { $('login-pw').focus(); }
+          }
+        }
+        return false;
+      }
+      var ok = rlsEnterSession(data.token, data.user, data.expires_at, null);
+      if (ok) {
+        var u = db.users[currentUser];
+        showToast(u.state.me.name + ' 님, 반가워요 🍀');
+      }
+      return ok;
+    }, function () {
+      if (btn) { btn.disabled = false; }
+      showAuthError('login', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+      return false;
+    });
+  }
+
+  function doSignup() {
+    var id = resolveAccountId($('signup-id') ? $('signup-id').value : '');
+    var pw = $('signup-pw') ? String($('signup-pw').value || '') : '';
+    var name = trimText($('signup-name') ? $('signup-name').value : '').slice(0, 12);
+    var email = normalizeEmail($('signup-email') ? $('signup-email').value : '');
+    var phone = normalizePhone($('signup-phone') ? $('signup-phone').value : '');
+    if (!validUserId(id) || id === OWNER_ACCOUNT || id === EDITOR_ACCOUNT) {
+      showAuthError('signup', id === OWNER_ACCOUNT || id === EDITOR_ACCOUNT ? '이미 쓰고 있는 아이디예요' : '아이디는 2~40자의 한글·영문·숫자·_ 또는 이메일로 정해 주세요');
+      return Promise.resolve(false);
+    }
+    if (!validPw(pw)) { showAuthError('signup', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); return Promise.resolve(false); }
+    if (!name) { showAuthError('signup', '이름을 입력해 주세요'); return Promise.resolve(false); }
+    if (email && !validEmail(email)) { showAuthError('signup', '이메일 형식을 확인해 주세요'); return Promise.resolve(false); }
+    if (phone && !validPhone(phone)) { showAuthError('signup', '전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'); return Promise.resolve(false); }
+    if (cloudOff()) {
+      showAuthError('signup', '오프라인에서는 새 계정을 만들 수 없어요. 인터넷에 연결해 주세요.');
+      return Promise.resolve(false);
+    }
+    var btn = $('btn-signup');
+    if (btn) { btn.disabled = true; }
+    return rpcCall('maeil_signup', { p_id: id, p_pw: pw, p_name: name, p_email: email, p_phone: phone }).then(function (res) {
+      if (btn) { btn.disabled = false; }
+      var data = res && res.data ? res.data : {};
+      if (!res || !res.ok) { showAuthError('signup', '지금은 가입할 수 없어요. 잠시 뒤 다시 시도해 주세요.'); return false; }
+      if (!data.ok) {
+        var err = data.error || '';
+        var msg = '가입하지 못했어요. 입력한 내용을 확인해 주세요';
+        if (err === 'reserved_id' || err === 'id_taken') { msg = '이미 쓰고 있는 아이디예요'; }
+        else if (err === 'invalid_id') { msg = '아이디는 2~40자의 한글·영문·숫자·_ 또는 이메일로 정해 주세요'; }
+        else if (err === 'invalid_pw') { msg = '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'; }
+        else if (err === 'invalid_name') { msg = '이름을 입력해 주세요'; }
+        else if (err === 'invalid_email') { msg = '이메일 형식을 확인해 주세요'; }
+        else if (err === 'email_taken') { msg = '이미 다른 계정이 쓰는 이메일이에요'; }
+        else if (err === 'invalid_phone') { msg = '전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'; }
+        else if (err === 'phone_taken') { msg = '이미 다른 계정이 쓰는 전화번호예요'; }
+        showAuthError('signup', msg);
+        return false;
+      }
+      var ok = rlsEnterSession(data.token, data.user, data.expires_at, null);
+      if (ok) {
+        var u = db.users[currentUser];
+        showToast(u.state.me.name + ' 님, 가입을 환영해요 🎉');
+      }
+      return ok;
+    }, function () {
+      if (btn) { btn.disabled = false; }
+      showAuthError('signup', '지금은 가입할 수 없어요. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function doLogout() {
+    var token = authToken();
+    if (token) { rpcCall('maeil_logout', { p_token: token }); }
+    if (chatState.room) { chatClose(); }
+    if (currentUser) { persistDb(); }
+    db.manualLogout = true;
+    db.session = '';
+    currentUser = '';
+    state = null;
+    quizSession = null;
+    profileDirty = false;
+    closeSheet('sheet-avatar');
+    closeSheet('sheet-shop');
+    closeSheet('sheet-bank');
+    closeSheet('sheet-friend');
+    closeSheet('sheet-social');
+    closeSheet('sheet-find-id');
+    closeSheet('sheet-find-pw');
+    resetMyEmailForm(true);
+    resetMyPhoneForm(true);
+    resetMyPwForm(true);
+    closeSheet('confirm');
+    confirmHandler = null;
+    sessionClear();
+    applyShopTheme();
+    persistDb();
+    applyAdminUI();
+    showAuth('login');
+    resetPwToggles();
+    showToast('로그아웃했어요');
+  }
+
+  function deleteAccount() {
+    if (isOwnerAccount() || isProtectedAccountId(currentUser)) {
+      if ($('withdraw-zone')) { $('withdraw-zone').hidden = true; }
+      showToast('관리자·수정자 계정은 회원 탈퇴를 할 수 없어요');
+      return;
+    }
+    if (!currentUser || !db || !db.users[currentUser]) { return; }
+    var id = currentUser;
+    askConfirm('회원 탈퇴할까요?', '기기에 저장된 "' + id + '" 계정과 기록(출석·포인트·친구·공부·퀴즈)이 모두 지워지고, 같은 아이디로 다시 로그인할 수 없어요. 되돌릴 수 없어요.', function () {
+      var token = authToken();
+      function finish() {
+        if (db.users[id]) { delete db.users[id]; }
+        pruneFriends();
+        if (db.session === id) { db.session = ''; }
+        currentUser = '';
+        state = null;
+        quizSession = null;
+        profileDirty = false;
+        timerTargetHit = false;
+        sessionClear();
+        closeSheet('sheet-avatar'); closeSheet('sheet-shop'); closeSheet('sheet-bank');
+        closeSheet('sheet-friend'); closeSheet('sheet-social'); closeSheet('confirm');
+        confirmHandler = null;
+        applyShopTheme();
+        persistDb();
+        applyAdminUI();
+        showAuth('login');
+        showToast('회원 탈퇴를 완료했어요');
+      }
+      if (!token || cloudOff()) { finish(); return; }
+      rpcCall('maeil_delete_my_account', { p_token: token }).then(function (res) {
+        var d = rpcOkData(res);
+        if (d && d.ok) { finish(); return; }
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { finish(); return; }
+        showToast('회원 탈퇴를 하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      }, function () { showToast('회원 탈퇴를 하지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+    });
+  }
+
+  function resetAll() {
+    askConfirm('데이터를 초기화할까요?', '출석 기록, 포인트, 친구 목록, 공부·퀴즈 기록, 관리 조정값이 모두 지워지고 처음 상태로 돌아가요. 계정은 그대로 유지되고, 앱 설정(이름·테마·탭·보상)도 그대로예요. 되돌릴 수 없어요.', function () {
+      function applyState(st) {
+        state = db.users[currentUser].state = normalizeState(st, todayISO());
+        if (isOwnerId(currentUser)) { ensureOwnerBoost(state); }
+        quizSession = null;
+        calView = currentMonth();
+        profileDirty = false;
+        friendView = 'list';
+        persistDb();
+        renderAll();
+        setFriendView('list');
+        applyAdminUI();
+        showToast('모든 데이터를 초기화했어요');
+      }
+      if (!currentUser || !db.users[currentUser]) { return; }
+      var token = authToken();
+      if (!token || cloudOff()) {
+        applyState(defaultState(todayISO()));
+        return;
+      }
+      rpcCall('maeil_reset_my_state', { p_token: token }).then(function (res) {
+        var d = rpcOkData(res);
+        if (d && d.state) { applyState(d.state); return; }
+        showToast('초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      }, function () { showToast('초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+    });
+  }
+
+  /* ---------------- 아이디 찾기 · 비밀번호 재설정 (이메일 OTP + 서버 JWT 검증) ---------------- */
+  function onFindIdSend() {
+    if (findIdBusy) { return; }
+    showFindError('id', '');
+    var email = normalizeEmail($('find-id-email') ? $('find-id-email').value : '');
+    if (!email) { showFindError('id', '등록한 이메일을 입력해 주세요'); return; }
+    if (!validEmail(email)) { showFindError('id', '이메일 형식을 확인해 주세요'); return; }
+    var btn = $('btn-find-id-send');
+    findIdBusy = true; rlsFindIdAccess = '';
+    if (btn) { btn.disabled = true; btn.textContent = '인증번호 보내는 중…'; }
+    function done() { findIdBusy = false; if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; } }
+    if (cloudOff()) { done(); showFindError('id', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); return; }
+    findIdEmail = email; findIdName = '';
+    otpSend(email, '회원').then(function (res) {
+      done();
+      if (!res || !res.ok) { showFindError('id', otpSendErrorText(res)); return; }
+      if ($('find-id-code')) { $('find-id-code').value = ''; }
+      if ($('find-id-sent-to')) { $('find-id-sent-to').textContent = maskEmail(email) + ' 로 6자리 인증번호를 보냈어요.'; }
+      showFindError('idcode', ''); renderFindIdStep(2); startOtpCooldown('id');
+      try { if ($('find-id-code') && $('find-id-code').focus) { $('find-id-code').focus(); } } catch (e) {}
+    });
+  }
+
+  function onFindIdResend() {
+    if (findIdBusy || !findIdEmail) { return; }
+    if (Date.now() - findIdSentAt < OTP_RESEND_SECONDS * 1000) { return; }
+    showFindError('idcode', ''); findIdBusy = true;
+    var btn = $('btn-find-id-resend');
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    return otpSend(findIdEmail, '회원').then(function (res) {
+      findIdBusy = false;
+      if (!res || !res.ok) { otpResendLabel('id', 0); showFindError('idcode', otpSendErrorText(res)); return; }
+      startOtpCooldown('id'); showToast('인증번호를 다시 보냈어요');
+    });
+  }
+
+  function onFindIdVerify() {
+    if (findIdBusy) { return; }
+    showFindError('idcode', '');
+    var code = trimText($('find-id-code') ? $('find-id-code').value : '');
+    if (!findIdEmail) { resetFindIdForm(false); showFindError('id', '이메일을 입력하고 인증번호를 먼저 받아 주세요'); return; }
+    if (!otpCodeValid(code)) { showFindError('idcode', '6자리 인증번호를 입력해 주세요'); return; }
+    var btn = $('btn-find-id-verify'); findIdBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() { findIdBusy = false; if (btn) { btn.disabled = false; btn.textContent = '확인하고 아이디 보기'; } }
+    return otpVerify(findIdEmail, code).then(function (res) {
+      if (!res || !res.ok) { done(); showFindError('idcode', otpVerifyErrorText(res)); return; }
+      var access = (res.data && res.data.access_token) ? res.data.access_token : '';
+      if (!access) { done(); showFindError('idcode', '인증 정보를 확인하지 못했어요. 다시 시도해 주세요'); return; }
+      return rpcCall('maeil_find_id_by_verified_email', {}, { bearer: access }).then(function (r) {
+        done();
+        var d = rpcOkData(r);
+        if (!d) {
+          var err = rpcErrorOf(r);
+          showFindError('idcode', err === 'not_found' ? '이 이메일로 등록된 계정을 찾지 못했어요' : '계정 정보를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+          return;
+        }
+        if (d.suspended) { showFindError('idcode', SUSPEND_MSG); return; }
+        rlsFindIdAccess = access; findIdTarget = d.id;
+        stopOtpTimer('id');
+        if ($('find-id-done')) { $('find-id-done').textContent = '인증이 확인됐어요. 이 계정이에요.'; }
+        renderFindIdResults([{ u: { id: d.id, state: { me: { name: d.name || d.id, avatar: '🙂' } }, suspended: false }, name: d.name || d.id }], '');
+        renderFindIdStep(3);
+      }, function () { done(); showFindError('idcode', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+    });
+  }
+
+  function onUseFoundId(id) {
+    resetFindIdForm(true);
+    setAuthMode('login');
+    showAuthError('login', '');
+    if ($('login-id')) { $('login-id').value = id; }
+    if ($('login-pw')) { $('login-pw').value = ''; if ($('login-pw').focus) { $('login-pw').focus(); } }
+    showToast('아이디를 채웠어요. 비밀번호를 입력해 주세요');
+  }
+
+  function onFindPwSend() {
+    if (findPwBusy) { return; }
+    showFindError('pw', '');
+    var email = normalizeEmail($('find-pw-account') ? $('find-pw-account').value : '');
+    if (!email) { showFindError('pw', '가입한 이메일을 입력해 주세요'); return; }
+    if (!validEmail(email)) { showFindError('pw', '이메일 형식을 확인해 주세요'); return; }
+    var btn = $('btn-find-pw-send'); findPwBusy = true; rlsFindPwAccess = '';
+    if (btn) { btn.disabled = true; btn.textContent = '인증번호 보내는 중…'; }
+    function done() { findPwBusy = false; if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; } }
+    if (cloudOff()) { done(); showFindError('pw', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); return; }
+    findPwEmail = email; findPwName = '';
+    otpSend(email, '회원').then(function (res) {
+      done();
+      if (!res || !res.ok) { showFindError('pw', otpSendErrorText(res)); return; }
+      if ($('find-pw-code')) { $('find-pw-code').value = ''; }
+      if ($('find-pw-sent-to')) { $('find-pw-sent-to').textContent = maskEmail(email) + ' 로 6자리 인증번호를 보냈어요.'; }
+      showFindError('pwcode', ''); renderFindPwStep(2); startOtpCooldown('pw');
+      try { if ($('find-pw-code') && $('find-pw-code').focus) { $('find-pw-code').focus(); } } catch (e) {}
+    });
+  }
+
+  function onFindPwResend() {
+    if (findPwBusy || !findPwEmail) { return; }
+    if (Date.now() - findPwSentAt < OTP_RESEND_SECONDS * 1000) { return; }
+    showFindError('pwcode', ''); findPwBusy = true;
+    var btn = $('btn-find-pw-resend');
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    return otpSend(findPwEmail, '회원').then(function (res) {
+      findPwBusy = false;
+      if (!res || !res.ok) { otpResendLabel('pw', 0); showFindError('pwcode', otpSendErrorText(res)); return; }
+      startOtpCooldown('pw'); showToast('인증번호를 다시 보냈어요');
+    });
+  }
+
+  function onFindPwVerify() {
+    if (findPwBusy) { return; }
+    showFindError('pwcode', '');
+    var code = trimText($('find-pw-code') ? $('find-pw-code').value : '');
+    if (!findPwEmail) { resetFindPwForm(false); showFindError('pw', '이메일을 입력하고 인증번호를 먼저 받아 주세요'); return; }
+    if (!otpCodeValid(code)) { showFindError('pwcode', '6자리 인증번호를 입력해 주세요'); return; }
+    var btn = $('btn-find-pw-verify'); findPwBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() { findPwBusy = false; if (btn) { btn.disabled = false; btn.textContent = '인증 확인'; } }
+    return otpVerify(findPwEmail, code).then(function (res) {
+      if (!res || !res.ok) { done(); showFindError('pwcode', otpVerifyErrorText(res)); return; }
+      var access = (res.data && res.data.access_token) ? res.data.access_token : '';
+      if (!access) { done(); showFindError('pwcode', '인증 정보를 확인하지 못했어요. 다시 시도해 주세요'); return; }
+      return rpcCall('maeil_find_id_by_verified_email', {}, { bearer: access }).then(function (r) {
+        done();
+        var d = rpcOkData(r);
+        if (!d) {
+          var err = rpcErrorOf(r);
+          showFindError('pwcode', err === 'not_found' ? '이 이메일로 등록된 계정을 찾지 못했어요' : '계정 정보를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+          return;
+        }
+        if (d.suspended) { showFindError('pwcode', SUSPEND_MSG); return; }
+        rlsFindPwAccess = access; findPwTarget = d.id; findPwName = d.name || d.id;
+        stopOtpTimer('pw');
+        if ($('find-pw-who')) { $('find-pw-who').textContent = findPwName + ' (@' + d.id + ') 계정의 새 비밀번호를 정해 주세요.'; }
+        if ($('find-pw-new')) { $('find-pw-new').value = ''; }
+        if ($('find-pw-new2')) { $('find-pw-new2').value = ''; }
+        showFindError('pwsave', ''); renderFindPwStep(3);
+        try { if ($('find-pw-new') && $('find-pw-new').focus) { $('find-pw-new').focus(); } } catch (e) {}
+      }, function () { done(); showFindError('pwcode', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+    });
+  }
+
+  function onFindPwSave() {
+    showFindError('pwsave', '');
+    if (!findPwEmail || !rlsFindPwAccess) { resetFindPwForm(false); showFindError('pw', '이메일 인증을 먼저 해 주세요'); return; }
+    var pw = $('find-pw-new') ? String($('find-pw-new').value || '') : '';
+    var pw2 = $('find-pw-new2') ? String($('find-pw-new2').value || '') : '';
+    if (!validPw(pw)) { showFindError('pwsave', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); return; }
+    if (pw !== pw2) { showFindError('pwsave', '새 비밀번호가 서로 달라요. 다시 입력해 주세요'); return; }
+    var btn = $('btn-find-pw-save');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+    return rpcCall('maeil_reset_password_by_verified_email', { p_new_pw: pw }, { bearer: rlsFindPwAccess }).then(function (res) {
+      if (btn) { btn.disabled = false; btn.textContent = '새 비밀번호 저장'; }
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'verified_email_required') { showFindError('pwsave', '이메일 인증이 확인되지 않았어요. 인증번호를 다시 확인해 주세요.'); }
+        else if (err === 'invalid_pw') { showFindError('pwsave', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); }
+        else if (err === 'suspended') { showFindError('pwsave', SUSPEND_MSG); }
+        else { showFindError('pwsave', '비밀번호를 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+        return;
+      }
+      var id = d.id || findPwTarget || '';
+      rlsFindPwAccess = '';
+      resetFindPwForm(true); setAuthMode('login'); showAuthError('login', '');
+      if ($('login-id') && id) { $('login-id').value = id; }
+      if ($('login-pw')) { $('login-pw').value = ''; if ($('login-pw').focus) { $('login-pw').focus(); } }
+      showToast('비밀번호를 바꿨어요. 새 비밀번호로 로그인해 주세요 🔑');
+    }, function () {
+      if (btn) { btn.disabled = false; btn.textContent = '새 비밀번호 저장'; }
+      showFindError('pwsave', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.');
+    });
+  }
+
+  /* ---------------- 내 계정 보안 (RPC) ---------------- */
+  function onMyEmailSend() {
+    if (myEmailBusy) { return Promise.resolve(); }
+    showMyError('my-email-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-email-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-email-error', suspendedMessage(u)); return Promise.resolve(); }
+    var email = normalizeEmail($('my-email-new') ? $('my-email-new').value : '');
+    var pw = $('my-email-pw') ? String($('my-email-pw').value || '') : '';
+    if (!email) { showMyError('my-email-error', '새 이메일을 입력해 주세요'); return Promise.resolve(); }
+    if (!validEmail(email)) { showMyError('my-email-error', '이메일 형식을 확인해 주세요'); return Promise.resolve(); }
+    if (normalizeEmail(u.email) === email) { showMyError('my-email-error', '지금 등록된 이메일과 같아요'); return Promise.resolve(); }
+    if (!pw) { showMyError('my-email-error', '현재 비밀번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = u.id, token = authToken();
+    if (!token || cloudOff()) { showMyError('my-email-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); return Promise.resolve(); }
+    var btn = $('btn-my-email-send'); myEmailBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() { myEmailBusy = false; if (btn) { btn.disabled = false; btn.textContent = '📧 인증번호 보내기'; } }
+    return rpcCall('maeil_verify_my_password', { p_token: token, p_pw: pw }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        done();
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showMyError('my-email-error', err === 'wrong_password' ? '현재 비밀번호가 맞지 않아요' : '현재 비밀번호를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+      return rpcCall('maeil_contact_available', { p_kind: 'email', p_value: email }).then(function (cres) {
+        var cd = rpcOkData(cres);
+        if (cd && cd.available === false) { done(); showMyError('my-email-error', '이미 다른 계정이 쓰는 이메일이에요'); return; }
+        var cur = (db && db.users) ? db.users[myId] : null;
+        if (!cur || currentUser !== myId) { done(); showMyError('my-email-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.'); return; }
+        var nick = accountNickname(cur);
+        if (btn) { btn.textContent = '인증번호 보내는 중…'; }
+        return otpSend(email, nick).then(function (ores) {
+          done();
+          if (!ores || !ores.ok) { showMyError('my-email-error', otpSendErrorText(ores)); return; }
+          myEmailTarget = myId; myEmailPending = email; myEmailName = nick;
+          if ($('my-email-code')) { $('my-email-code').value = ''; }
+          if ($('my-email-sent-to')) { $('my-email-sent-to').textContent = maskEmail(email) + ' 로 6자리 인증번호를 보냈어요.'; }
+          showMyError('my-email-code-error', ''); renderMyEmailStep(2); startMyEmailCooldown();
+          try { if ($('my-email-code') && $('my-email-code').focus) { $('my-email-code').focus(); } } catch (e) {}
+        });
+      }, function () { done(); showMyError('my-email-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+    }, function () { done(); showMyError('my-email-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+  }
+
+  function onMyEmailVerify() {
+    if (myEmailBusy) { return Promise.resolve(); }
+    showMyError('my-email-code-error', '');
+    var code = trimText($('my-email-code') ? $('my-email-code').value : '');
+    if (!myEmailPending || !myEmailTarget) { resetMyEmailForm(false); showMyError('my-email-error', '새 이메일과 현재 비밀번호를 입력하고 인증번호를 먼저 받아 주세요'); return Promise.resolve(); }
+    if (!otpCodeValid(code)) { showMyError('my-email-code-error', '6자리 인증번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = myEmailTarget, email = myEmailPending, token = authToken();
+    var pw = $('my-email-pw') ? String($('my-email-pw').value || '') : '';
+    var btn = $('btn-my-email-verify'); myEmailBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    function done() { myEmailBusy = false; if (btn) { btn.disabled = false; btn.textContent = '확인하고 이메일 저장'; } }
+    return otpVerify(email, code).then(function (res) {
+      if (!res || !res.ok) { done(); showMyError('my-email-code-error', otpVerifyErrorText(res)); return; }
+      var access = (res.data && res.data.access_token) ? res.data.access_token : '';
+      if (!access) { done(); showMyError('my-email-code-error', '인증 정보를 확인하지 못했어요. 다시 시도해 주세요'); return; }
+      return rpcCall('maeil_change_my_email', { p_token: token, p_cur_pw: pw, p_email: email }, { bearer: access }).then(function (r) {
+        done();
+        var d = rpcOkData(r);
+        if (!d) {
+          var err = rpcErrorOf(r);
+          if (err === 'verified_email_required') { showMyError('my-email-code-error', '이메일 인증이 확인되지 않았어요. 인증번호를 다시 확인해 주세요.'); }
+          else if (err === 'wrong_password') { showMyError('my-email-code-error', '현재 비밀번호가 맞지 않아요'); }
+          else if (err === 'email_taken') { showMyError('my-email-code-error', '이미 다른 계정이 쓰는 이메일이에요'); }
+          else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+          else { showMyError('my-email-code-error', '이메일을 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+          return;
+        }
+        var cur = (db && db.users) ? db.users[myId] : null;
+        if (!cur || currentUser !== myId) { showMyError('my-email-code-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.'); return; }
+        var had = validEmail(normalizeEmail(cur.email));
+        cur.email = email; persistDb();
+        stopMyEmailTimer(); resetMyEmailForm(true); renderProfile();
+        showToast(had ? '이메일을 바꿨어요 📧' : '이메일을 등록했어요 📧');
+      }, function () { done(); showMyError('my-email-code-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+    });
+  }
+
+  function onMyPhoneSave() {
+    if (myPhoneBusy) { return Promise.resolve(); }
+    showMyError('my-phone-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-phone-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-phone-error', suspendedMessage(u)); return Promise.resolve(); }
+    var phone = normalizePhone($('my-phone-new') ? $('my-phone-new').value : '');
+    var pw = $('my-phone-pw') ? String($('my-phone-pw').value || '') : '';
+    if (!phone) { showMyError('my-phone-error', '새 전화번호를 입력해 주세요'); return Promise.resolve(); }
+    if (!validPhone(phone)) { showMyError('my-phone-error', '전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'); return Promise.resolve(); }
+    if (normalizePhone(u.phone) === phone) { showMyError('my-phone-error', '지금 등록된 전화번호와 같아요'); return Promise.resolve(); }
+    if (!pw) { showMyError('my-phone-error', '현재 비밀번호를 입력해 주세요'); return Promise.resolve(); }
+    var myId = u.id, token = authToken();
+    if (!token || cloudOff()) { showMyError('my-phone-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); return Promise.resolve(); }
+    var btn = $('btn-my-phone-save'); myPhoneBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() { myPhoneBusy = false; if (btn) { btn.disabled = false; btn.textContent = '📱 전화번호 저장'; } }
+    return rpcCall('maeil_change_my_phone', { p_token: token, p_cur_pw: pw, p_phone: phone }).then(function (res) {
+      done();
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'wrong_password') { showMyError('my-phone-error', '현재 비밀번호가 맞지 않아요'); }
+        else if (err === 'phone_taken') { showMyError('my-phone-error', '이미 다른 계정이 쓰는 전화번호예요'); }
+        else if (err === 'same_phone') { showMyError('my-phone-error', '지금 등록된 전화번호와 같아요'); }
+        else if (err === 'invalid_phone') { showMyError('my-phone-error', '전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'); }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        else { showMyError('my-phone-error', '전화번호를 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+        return;
+      }
+      var cur = (db && db.users) ? db.users[myId] : null;
+      if (!cur || currentUser !== myId) { showMyError('my-phone-error', '로그인한 계정을 확인하지 못했어요. 다시 로그인해 주세요.'); return; }
+      var had = validPhone(normalizePhone(cur.phone));
+      cur.phone = phone; persistDb();
+      resetMyPhoneForm(true); renderProfile();
+      showToast(had ? '전화번호를 바꿨어요 📱' : '전화번호를 등록했어요 📱');
+    }, function () { done(); showMyError('my-phone-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+  }
+
+  function onMyPwSave() {
+    if (myPwBusy) { return Promise.resolve(); }
+    showMyError('my-pw-error', '');
+    var u = (db && db.users && currentUser) ? db.users[currentUser] : null;
+    if (!u) { showMyError('my-pw-error', '로그인한 계정에서만 바꿀 수 있어요'); return Promise.resolve(); }
+    if (isSuspendedUser(u)) { showMyError('my-pw-error', suspendedMessage(u)); return Promise.resolve(); }
+    var curPw = $('my-pw-cur') ? String($('my-pw-cur').value || '') : '';
+    var nw = $('my-pw-new') ? String($('my-pw-new').value || '') : '';
+    var nw2 = $('my-pw-new2') ? String($('my-pw-new2').value || '') : '';
+    if (!curPw) { showMyError('my-pw-error', '현재 비밀번호를 입력해 주세요'); return Promise.resolve(); }
+    if (!validPw(nw)) { showMyError('my-pw-error', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); return Promise.resolve(); }
+    if (nw !== nw2) { showMyError('my-pw-error', '새 비밀번호가 서로 달라요. 다시 입력해 주세요'); return Promise.resolve(); }
+    var token = authToken();
+    if (!token || cloudOff()) { showMyError('my-pw-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); return Promise.resolve(); }
+    var btn = $('btn-my-pw-save'); myPwBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '확인하는 중…'; }
+    function done() { myPwBusy = false; if (btn) { btn.disabled = false; btn.textContent = '🔑 비밀번호 바꾸기'; } }
+    return rpcCall('maeil_change_my_password', { p_token: token, p_cur_pw: curPw, p_new_pw: nw }).then(function (res) {
+      done();
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'wrong_password') { showMyError('my-pw-error', '현재 비밀번호가 맞지 않아요'); }
+        else if (err === 'same_password') { showMyError('my-pw-error', '지금 쓰는 비밀번호와 같아요. 다른 비밀번호로 정해 주세요'); }
+        else if (err === 'invalid_pw') { showMyError('my-pw-error', '비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        else { showMyError('my-pw-error', '비밀번호를 바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+        return;
+      }
+      resetMyPwForm(true); renderProfile();
+      showToast('비밀번호를 바꿨어요 🔑');
+    }, function () { done(); showMyError('my-pw-error', '지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.'); });
+  }
+
+  /* ---------------- 포인트 행동 RPC 연결 ---------------- */
+  function rlsApplyOwnState(st) {
+    if (!currentUser || !db || !db.users[currentUser]) { return null; }
+    var ns = normalizeState(st, todayISO());
+    if (isOwnerId(currentUser)) { ensureOwnerBoost(ns); }
+    state = db.users[currentUser].state = ns;
+    persistDb();
+    rlsSetCloudKnown();
+    return state;
+  }
+
+  function rlsAfterMoneyChange(msg) {
+    renderCheckin();
+    renderProfile();
+    renderBadges();
+    renderShopBalance();
+    renderFriends();
+    renderRank();
+    renderBankCard();
+    if ($('sheet-bank') && !$('sheet-bank').hidden) { renderBankSheet(); }
+    if (msg) { showToast(msg); }
+  }
+
+  function onCheckin() {
+    var today = todayISO();
+    if (state.checkins[today] || (currentUser && isOwnerId(currentUser) && ownerAttendedOn(today, today))) {
+      showToast('오늘은 이미 출석했어요 ✅');
+      return;
+    }
+    var token = authToken();
+    if (!token || cloudOff()) {
+      var streak0 = currentStreak(today) + 1;
+      var pts0 = pointsForStreak(streak0);
+      state.checkins[today] = { at: Date.now(), points: pts0 };
+      state.points = ptsToState(ptsBig(state.points) + BigInt(pts0));
+      if (streak0 > state.longestStreak) { state.longestStreak = streak0; state.longestDate = today; }
+      state.lastOpen = today; addXp(40); bumpDaily('checkin', 1);
+      saveState(); playStamp(); renderAll();
+      showToast(pts0 > 0 ? '출석 완료! +' + pts0 + 'P · +40 XP · ' + streak0 + '일 연속 🔥' : '출석 완료! +40 XP · ' + streak0 + '일 연속 🔥');
+      return;
+    }
+    rpcCall('maeil_checkin', { p_token: token }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'already_checked' && res.data && res.data.state) {
+          rlsApplyOwnState(res.data.state);
+          renderAll();
+          showToast('오늘은 이미 출석했어요 ✅');
+          return;
+        }
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        if (err === 'suspended') { guardSuspendedSession(); return; }
+        showToast('출석을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+        return;
+      }
+      var ns = rlsApplyOwnState(d.state);
+      var gained = num(d.gainedPoints, 0), streak = num(d.streak, 1);
+      playStamp(); renderAll();
+      showToast(gained > 0 ? '출석 완료! +' + gained + 'P · +' + num(d.xpGain, 40) + ' XP · ' + streak + '일 연속 🔥' : '출석 완료! +' + num(d.xpGain, 40) + ' XP · ' + streak + '일 연속 🔥');
+    }, function () { showToast('출석을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+  }
+
+  function buyShopItem(kind, key) {
+    if (!state || !state.shop) { return false; }
+    var item = shopItemByKey(kind, key);
+    if (!item) { return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_shop_buy', { p_token: token, p_kind: kind, p_key: key }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'insufficient_points') { showToast('포인트가 부족해요'); }
+        else if (err === 'already_owned') { showToast('이미 보유한 상품이에요'); }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        else if (err === 'suspended') { guardSuspendedSession(); }
+        else { showToast('상품을 구매하지 못했어요'); }
+        return;
+      }
+      rlsApplyOwnState(d.state);
+      applyShopTheme(); renderAll(); renderShop();
+      showToast(item.emoji + ' ' + item.name + ' 구매 완료' + (kind === 'theme' ? ' · 바로 적용했어요' : '') + (kind === 'shield' ? ' · ' + shopShieldCount() + '개' : ''));
+    }, function () { showToast('상품을 구매하지 못했어요'); });
+    return true;
+  }
+
+  function bankDeposit(raw) {
+    if (!state || !currentUser) { return false; }
+    var p = parsePtsInput(raw);
+    if (!p.ok) { bankSayBadInput(p, '입금할'); return false; }
+    if (p.inf) { showToast(bankInfAllowed() ? '∞는 친구 송금에서만 보낼 수 있어요' : '∞ 송금은 제작자만 할 수 있어요'); return false; }
+    if (p.bi <= BigInt(0)) { showToast('1 이상의 포인트를 입력해 주세요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_bank_move', { p_token: token, p_dir: 'deposit', p_amount: p.bi.toString() }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        showToast(err === 'insufficient_points' ? '보유 포인트가 부족해요' : (err === 'invalid_session' ? '세션이 만료됐어요. 다시 로그인해 주세요.' : '입금하지 못했어요'));
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        return;
+      }
+      rlsApplyOwnState(d.state);
+      rlsAfterMoneyChange('금고에 ' + ptsShort(p.bi) + 'P 입금했어요 🏦');
+    }, function () { showToast('입금하지 못했어요'); });
+    return true;
+  }
+
+  function bankWithdraw(raw) {
+    if (!state || !currentUser) { return false; }
+    var p = parsePtsInput(raw);
+    if (!p.ok) { bankSayBadInput(p, '출금할'); return false; }
+    if (p.inf) { showToast(bankInfAllowed() ? '∞는 친구 송금에서만 보낼 수 있어요' : '∞ 송금은 제작자만 할 수 있어요'); return false; }
+    if (p.bi <= BigInt(0)) { showToast('1 이상의 포인트를 입력해 주세요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_bank_move', { p_token: token, p_dir: 'withdraw', p_amount: p.bi.toString() }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        showToast(err === 'insufficient_vault' ? '금고에 포인트가 부족해요' : (err === 'invalid_session' ? '세션이 만료됐어요. 다시 로그인해 주세요.' : '출금하지 못했어요'));
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        return;
+      }
+      rlsApplyOwnState(d.state);
+      rlsAfterMoneyChange('금고에서 ' + ptsShort(p.bi) + 'P 출금했어요 💎');
+    }, function () { showToast('출금하지 못했어요'); });
+    return true;
+  }
+
+  function sendPointsToFriend(friendId, raw) {
+    if (!state || !currentUser) { return false; }
+    var snap = bankFriendById(friendId);
+    if (!snap) { showToast('포인트를 보낼 친구를 골라 주세요'); return false; }
+    if (snap.id === currentUser) { showToast('내 계정에는 보낼 수 없어요'); return false; }
+    if (snap.suspended) { showToast('정지된 계정에는 포인트를 보낼 수 없어요'); return false; }
+    var p = parsePtsInput(raw);
+    if (!p.ok) { bankSayBadInput(p, '보낼'); return false; }
+    if (p.inf) { if (!bankInfAllowed()) { showToast('∞ 송금은 제작자만 할 수 있어요'); return false; } }
+    else if (p.bi <= BigInt(0)) { showToast('1 이상의 포인트를 입력해 주세요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_transfer_points', { p_token: token, p_to_id: snap.id, p_amount: p.inf ? '0' : p.bi.toString(), p_inf: !!p.inf }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        var msg = '포인트를 보내지 못했어요';
+        if (err === 'insufficient_points') { msg = '보유 포인트가 부족해요'; }
+        else if (err === 'not_friends') { msg = '친구로 수락된 계정에만 보낼 수 있어요'; }
+        else if (err === 'target_suspended') { msg = '정지된 계정에는 포인트를 보낼 수 없어요'; }
+        else if (err === 'inf_not_allowed') { msg = '∞ 송금은 제작자만 할 수 있어요'; }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast(msg); return;
+      }
+      rlsApplyOwnState(d.state);
+      if (d.peer && db && db.users[d.peer.id]) {
+        var peer = db.users[d.peer.id];
+        peer.pub = peer.pub || { id: d.peer.id, name: snap.name, avatar: snap.avatar };
+        peer.pub.points = d.peer.points; peer.pub.pointsInf = !!d.peer.pointsInf;
+        peer.state.points = d.peer.points; peer.state.pointsInf = !!d.peer.pointsInf;
+      }
+      persistDb();
+      rlsAfterMoneyChange(p.inf ? (snap.name + ' 님에게 ♾️ ∞P 보냈어요 💸') : (snap.name + ' 님에게 ' + ptsShort(p.bi) + 'P 보냈어요 💸'));
+    }, function () { showToast('포인트를 보내지 못했어요'); });
+    return true;
+  }
+
+  function claimQuest(kind, id) {
+    if (!state) { return false; }
+    var q = ensureQuests(), def = null, pts = 0, xp = 0, today = todayISO();
+    if (kind === 'd') {
+      def = findQuestDef(DAILY_QUESTS_DEF, id);
+      if (!def || q.dc[id] === true) { return false; }
+      if (dailyProgress(id) < def.need) { showToast('아직 완료하지 못했어요 · 퀘스트를 먼저 끝내 주세요'); return false; }
+      pts = def.pts; xp = def.xp;
+    } else if (kind === 'w') {
+      def = findQuestDef(WEEKLY_DEF, id);
+      if (!def || q.wc[id] === true) { return false; }
+      if (weeklyProgress(id) < def.need) { showToast('아직 주간 미션을 끝내지 못했어요'); return false; }
+      pts = def.pts; xp = def.xp;
+    } else if (kind === 'bonus') {
+      if (q.bonus === true) { return false; }
+      if (dailyDoneCount() < DAILY_BONUS_DEF.need) { showToast('일일 퀘스트 ' + DAILY_BONUS_DEF.need + '개를 완료하면 열려요'); return false; }
+      pts = DAILY_BONUS_DEF.pts; xp = DAILY_BONUS_DEF.xp;
+    } else { return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_claim_quest', { p_token: token, p_kind: kind, p_id: id }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'not_complete') { showToast('아직 완료하지 못했어요 · 퀘스트를 먼저 끝내 주세요'); }
+        else if (err === 'already_claimed') { showToast('이미 받은 보상이에요'); if (res.data && res.data.state) { rlsApplyOwnState(res.data.state); renderAll(); } }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        return;
+      }
+      rlsApplyOwnState(d.state);
+      var gained = num(d.gainedPoints, pts), xpg = num(d.xpGain, xp);
+      renderAll();
+      fxBurst();
+      showToast('🎁 보상 획득! +' + formatNumber(gained) + 'P · +' + formatNumber(xpg) + ' XP');
+    }, function () { showToast('보상을 받지 못했어요'); });
+    return true;
+  }
+
+  function onTimerSave() {
+    var t = state.timer;
+    var sec = timerElapsed();
+    if (sec < 1) { showToast('아직 기록할 시간이 없어요. 시작을 눌러 주세요'); return; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return; }
+    rpcCall('maeil_record_study', { p_token: token, p_seconds: Math.floor(sec) }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); }
+        else { showToast('공부 기록을 저장하지 못했어요'); }
+        return;
+      }
+      var ns = normalizeState(d.state, todayISO());
+      if (isOwnerId(currentUser)) { ensureOwnerBoost(ns); }
+      ns.timer = { running: false, startAt: 0, baseSec: 0, preset: state.timer ? state.timer.preset : 0 };
+      state = db.users[currentUser].state = ns;
+      persistDb();
+      timerTargetHit = false;
+      saveState();
+      renderStudy(); renderHome(); renderCheckin(); renderProfile(); renderBadges();
+      var pts = num(d.gainedPoints, 0), xpg = num(d.xpGain, 0);
+      if (pts > 0) { showToast(formatDuration(sec) + ' 집중 기록 · +' + pts + 'P' + (xpg > 0 ? ' · +' + xpg + ' XP 🎉' : ' 🎉')); }
+      else if (xpg > 0) { showToast(formatDuration(sec) + ' 집중 기록 · +' + xpg + ' XP · 퀘스트 인정 🎉'); }
+      else { showToast('기록했어요 · 1분이 넘으면 포인트가 쌓여요'); }
+    }, function () { showToast('공부 기록을 저장하지 못했어요'); });
+  }
+
+  function finishQuiz() {
+    var s = quizSession;
+    if (!s || s.finished) { return; }
+    s.finished = true;
+    var date = todayISO(), correct = positiveInt(s.correct, 0);
+    var qbonus = quizBonusFor(correct);
+    var token = authToken();
+    if (!token || cloudOff()) {
+      showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요');
+      s.finished = false;
+      return;
+    }
+    rpcCall('maeil_finish_quiz', { p_token: token, p_subject: s.subject, p_level: s.level, p_correct: correct }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast('퀴즈 기록을 저장하지 못했어요');
+        s.finished = false;
+        renderQuiz();
+        return;
+      }
+      var beforeLv = xpLevel().level;
+      rlsApplyOwnState(d.state);
+      var afterLv = xpLevel().level;
+      s.gain = num(d.gain, 0);
+      s.reason = d.reason || '';
+      s.firstSet = d.firstSet !== false;
+      s.bonusLabel = qbonus.label;
+      s.bonusKind = qbonus.kind;
+      s.xpGain = num(d.xpGain, qbonus.xp);
+      s.questOk = d.questOk === true;
+      s.leveled = afterLv > beforeLv;
+      s.levelAfter = afterLv;
+      renderStudy(); renderHome(); renderCheckin(); renderProfile(); renderBadges(); renderQuiz();
+      if (s.gain > 0) {
+        showToast(correct + '/' + QUIZ_SET_SIZE + ' 정답 · +' + s.gain + 'P · +' + s.xpGain + ' XP' + ((s.leveled && !levelInf()) ? ' · Lv.' + s.levelAfter : '') + ' 🎉');
+      } else if (correct >= QUIZ_PASS_MIN) {
+        showToast('세트 통과! +' + s.xpGain + ' XP · 오늘은 연습으로 기록했어요');
+      } else {
+        showToast(correct + '/' + QUIZ_SET_SIZE + ' 정답 · +' + s.xpGain + ' XP');
+      }
+    }, function () { showToast('퀴즈 기록을 저장하지 못했어요'); s.finished = false; renderQuiz(); });
+  }
+
+  function onCheer(friendId) {
+    var i, f = null, u = friendAccount(friendId);
+    for (i = 0; i < state.friends.length; i++) { if (state.friends[i].id === friendId) { f = state.friends[i]; } }
+    if (!f || !u) { showToast('친구 계정을 찾을 수 없어요'); return; }
+    if (isSuspendedUser(u)) { showToast('정지된 계정에는 응원을 보낼 수 없어요'); return; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return; }
+    rpcCall('maeil_cheer', { p_token: token, p_target_id: friendId }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) { showToast('응원을 보내지 못했어요'); return; }
+      rlsApplyOwnState(d.state);
+      renderFriends(); if (friendView === 'rank') { renderRank(); }
+      renderHome(); renderProfile(); renderBadges();
+      showToast((d.targetName || friendId) + ' 님에게 응원을 보냈어요 💌 · +' + num(d.xpGain, 20) + ' XP');
+    }, function () { showToast('응원을 보내지 못했어요'); });
+  }
+
+  function onRankCheer(targetId) {
+    if (!state || !targetId || targetId === currentUser) { return; }
+    var u = friendAccount(targetId);
+    if (!u || !u.state || isSuspendedUser(u)) { showToast('응원할 수 없는 계정이에요'); return; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return; }
+    rpcCall('maeil_cheer', { p_token: token, p_target_id: targetId }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) { showToast('응원을 보내지 못했어요'); return; }
+      rlsApplyOwnState(d.state);
+      renderAll(); fxBurst();
+      showToast('👏 ' + (d.targetName || targetId) + ' 님에게 응원을 보냈어요!' + ((d.xpGain && !levelInf()) ? ' · +' + d.xpGain + ' XP' : ''));
+    }, function () { showToast('응원을 보내지 못했어요'); });
+  }
+
+  /* ---------------- 친구 검색 · 요청 · 채팅 (RPC) ---------------- */
+  function findAccountMatches(q) {
+    if (!db || !db.users) { return []; }
+    var text = normalizeSearchText(q);
+    var list = [], k, u, me, name, hay, idOk;
+    for (k in db.users) {
+      if (!hasOwn(db.users, k) || k === currentUser) { continue; }
+      u = db.users[k];
+      if (!u || !u.state || (!u.pub && !u.isPublic)) { continue; }
+      me = u.state.me || {};
+      name = typeof me.name === 'string' ? me.name : '';
+      hay = normalizeSearchText([k, name].join(' '));
+      idOk = !text || hay.indexOf(text) >= 0;
+      if (idOk) { list.push({ u: u, name: name || k }); }
+    }
+    list.sort(function (a, b) {
+      if (a.name !== b.name) { return a.name < b.name ? -1 : 1; }
+      return a.u.id < b.u.id ? -1 : 1;
+    });
+    return list;
+  }
+
+  function freqPush() { return Promise.resolve(false); }
+  function freqDelete(rec) {
+    if (!rec) { return Promise.resolve(false); }
+    var store = freqStore();
+    if (store[rec.id]) { delete store[rec.id]; }
+    persistDb();
+    return Promise.resolve(true);
+  }
+  function freqSyncAccepted() { return false; }
+
+  function sendFriendRequest(id) {
+    if (!state || !currentUser) { return false; }
+    id = resolveAccountId(id);
+    var u = friendAccount(id);
+    if (!u) { showToast('그 계정을 찾을 수 없어요'); return false; }
+    if (id === currentUser) { showToast('내 계정에는 친구 요청을 보낼 수 없어요'); return false; }
+    if (isSuspendedUser(u)) { showToast('정지된 계정에는 친구 요청을 보낼 수 없어요'); return false; }
+    if (friendIndexOf(id) >= 0) { showToast('이미 친구예요'); return false; }
+    if (state.friends.length >= MAX_FRIENDS) { showToast('친구는 ' + MAX_FRIENDS + '명까지 맺을 수 있어요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    var nameSnap = friendSnapshot({ id: id, cheers: 0 });
+    rpcCall('maeil_friend_request_send', { p_token: token, p_to_id: id }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        var msg = '친구 요청을 보내지 못했어요';
+        if (err === 'already_friends') { msg = '이미 친구예요'; }
+        else if (err === 'friend_limit') { msg = '친구는 ' + MAX_FRIENDS + '명까지 맺을 수 있어요'; }
+        else if (err === 'target_suspended') { msg = '정지된 계정에는 친구 요청을 보낼 수 없어요'; }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast(msg); return;
+      }
+      if (d.record) { freqMergeInto(d.record.id, d.record); }
+      if (d.status === 'accepted' && d.record) {
+        freqMergeInto(d.record.id, { from: d.record.from, to: d.record.to, status: 'accepted', updatedAt: d.record.updatedAt });
+        cloudPullNow();
+        showToast((nameSnap ? nameSnap.name : id) + ' 님과 친구가 됐어요 🎉');
+      } else {
+        persistDb();
+        showToast((nameSnap ? nameSnap.name : id) + ' 님에게 친구 요청을 보냈어요 📨');
+      }
+      renderFriends(); renderFriendSearch(); renderProfile(); closeSheet('sheet-friend');
+    }, function () { showToast('친구 요청을 보내지 못했어요'); });
+    return true;
+  }
+
+  function acceptFriendRequest(id) {
+    if (!state || !currentUser) { return false; }
+    id = resolveAccountId(id);
+    var rec = freqLocal(freqRowId(id, currentUser));
+    if (!rec || rec.status !== 'pending') { showToast('이미 정리된 요청이에요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    var nameSnap = friendSnapshot({ id: id, cheers: 0 });
+    rpcCall('maeil_friend_request_accept', { p_token: token, p_from_id: id }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast('요청을 수락하지 못했어요'); return;
+      }
+      if (d.record) { freqMergeInto(d.record.id, d.record); }
+      if (d.state) { rlsApplyOwnState(d.state); }
+      persistDb(); renderFriends(); if (friendView === 'rank') { renderRank(); }
+      renderProfile(); renderBadges(); renderFriendSearch(); closeSheet('sheet-friend');
+      showToast((nameSnap ? nameSnap.name : id) + ' 님과 친구가 됐어요 🎉');
+    }, function () { showToast('요청을 수락하지 못했어요'); });
+    return true;
+  }
+
+  function rejectFriendRequest(id) {
+    if (!currentUser) { return false; }
+    id = resolveAccountId(id);
+    var rec = freqLocal(freqRowId(id, currentUser));
+    if (!rec || rec.status !== 'pending') { showToast('이미 정리된 요청이에요'); return false; }
+    var name = freqDisplayName(id), token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_friend_request_reject', { p_token: token, p_from_id: id }).then(function (res) {
+      if (!rpcOkData(res)) { showToast('요청을 거절하지 못했어요'); return; }
+      freqDelete(rec); renderFriends(); renderFriendSearch(); showToast(name + ' 님의 친구 요청을 거절했어요');
+    }, function () { showToast('요청을 거절하지 못했어요'); });
+    return true;
+  }
+
+  function cancelFriendRequest(id) {
+    if (!currentUser) { return false; }
+    id = resolveAccountId(id);
+    var rec = freqLocal(freqRowId(currentUser, id));
+    if (!rec || rec.status !== 'pending') { showToast('이미 정리된 요청이에요'); return false; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요'); return false; }
+    rpcCall('maeil_friend_request_cancel', { p_token: token, p_to_id: id }).then(function (res) {
+      if (!rpcOkData(res)) { showToast('요청을 취소하지 못했어요'); return; }
+      freqDelete(rec); renderFriends(); renderFriendSearch(); showToast('친구 요청을 취소했어요');
+    }, function () { showToast('요청을 취소하지 못했어요'); });
+    return true;
+  }
+
+  function chatFetchRow(roomId) {
+    var token = authToken();
+    if (!token || cloudOff()) { return Promise.resolve({ ok: false, row: null }); }
+    return rpcCall('maeil_chat_pull', { p_token: token, p_room_id: roomId }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) { return { ok: false, row: null }; }
+      return { ok: true, row: { id: roomId, data: { msgs: d.msgs instanceof Array ? d.msgs : [] }, created_at: '' } };
+    }, function () { return { ok: false, row: null }; });
+  }
+
+  function chatPushRoom(roomId) {
+    if (cloudOff() || !currentUser || !isChatRowId(roomId)) { return Promise.resolve(false); }
+    if (!chatInRoom(roomId, currentUser)) { return Promise.resolve(false); }
+    if (chatState.pushBusy[roomId]) { chatState.pushAgain[roomId] = true; return Promise.resolve(false); }
+    var members = chatRoomMembers(roomId), other = '';
+    if (members[0] === currentUser) { other = members[1]; } else if (members[1] === currentUser) { other = members[0]; }
+    if (!other) { return Promise.resolve(false); }
+    var token = authToken();
+    if (!token) { return Promise.resolve(false); }
+    var rec = chatLocal(roomId), pending = [], i;
+    for (i = 0; i < rec.msgs.length; i++) {
+      if (rec.msgs[i] && rec.msgs[i].pending === true && rec.msgs[i].from === currentUser) { pending.push(rec.msgs[i]); }
+    }
+    if (!pending.length) { chatSetSync('ok'); return Promise.resolve(true); }
+    chatState.pushBusy[roomId] = true;
+    var chain = Promise.resolve(true);
+    pending.forEach(function (msg) {
+      chain = chain.then(function (still) {
+        if (!still) { return false; }
+        return rpcCall('maeil_chat_send', { p_token: token, p_friend_id: other, p_msg: { id: msg.id, text: msg.text, at: msg.at } }).then(function (res) {
+          var d = rpcOkData(res);
+          if (!d) { return false; }
+          if (d.msgs instanceof Array) { chatMergeInto(roomId, d.msgs); }
+          return true;
+        }, function () { return false; });
+      });
+    });
+    return chain.then(function (ok) {
+      chatState.pushBusy[roomId] = false;
+      if (ok) {
+        var r = chatLocal(roomId), j;
+        for (j = 0; j < r.msgs.length; j++) { if (r.msgs[j] && r.msgs[j].pending === true) { delete r.msgs[j].pending; } }
+        r.pulledAt = Date.now(); persistDb();
+      }
+      if (chatState.room === roomId) { chatSetSync(ok ? 'ok' : 'off'); chatRenderBody(false); }
+      if (chatState.pushAgain[roomId]) {
+        chatState.pushAgain[roomId] = false;
+        window.setTimeout(function () { chatPushRoom(roomId); }, 220);
+      }
+      return ok;
+    });
+  }
+
+  function chatRefreshPreviews(force) {
+    if (cloudOff() || !db || !currentUser || !state || !(state.friends instanceof Array)) { return Promise.resolve(false); }
+    var now = Date.now();
+    if (!force && now - chatState.previewAt < CHAT_PREVIEW_GAP_MS) { return Promise.resolve(false); }
+    chatState.previewAt = now;
+    var token = authToken();
+    if (!token) { return Promise.resolve(false); }
+    return rpcCall('maeil_chat_previews', { p_token: token }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d || !(d.rooms instanceof Array)) { return false; }
+      if (applyChatRooms(d.rooms)) {
+        persistDb(); renderFriends(); if (friendView === 'rank') { renderRank(); }
+        return true;
+      }
+      return false;
+    }, function () { return false; });
+  }
+
+  /* ---------------- 관리자 도구 (RPC · 위험 1 반영) ---------------- */
+  function adminTargetId() {
+    var sel = $('admin-target');
+    var id = sel ? String(sel.value || '') : '';
+    if (!id) { return ''; }
+    if (isProtectedAccountId(id)) { return ''; }
+    if (!db || !db.users || !hasOwn(db.users, id)) { return ''; }
+    rlsEnsureAdminTarget(id);
+    return id;
+  }
+
+  function adminTargetState() {
+    var u = adminTargetUser();
+    if (!u) { return null; }
+    if (u.id === currentUser && state) { return state; }
+    if (!u.admin || !u.admin.state) { return null; }
+    u.admin.state = normalizeState(u.admin.state, todayISO());
+    return u.admin.state;
+  }
+
+  function rlsEnsureAdminTarget(id) {
+    if (!id || !isAdminAccount() || rlsAdminLoading[id]) { return; }
+    var u = db && db.users ? db.users[id] : null;
+    if (u && u.admin) { return; }
+    var token = authToken();
+    if (!token || cloudOff()) { return; }
+    rlsAdminLoading[id] = true;
+    rpcCall('maeil_admin_get_target', { p_token: token, p_target_id: id }).then(function (res) {
+      rlsAdminLoading[id] = false;
+      var d = rpcOkData(res);
+      if (!d || !d.target) { return; }
+      var rec = db && db.users ? db.users[id] : null;
+      if (!rec) { return; }
+      rec.admin = d.target;
+      rec.suspended = d.target.suspended === true;
+      rec.suspendedAt = num(d.target.suspendedAt, 0);
+      rec.suspendReason = d.target.suspendReason || '';
+      if (typeof d.target.email === 'string') { rec.email = d.target.email; }
+      if (typeof d.target.phone === 'string') { rec.phone = d.target.phone; }
+      if (isAdminAccount()) { renderAdminValues(); }
+    }, function () { rlsAdminLoading[id] = false; });
+  }
+
+  function onAdminTargetChange() {
+    if (!isAdminAccount()) { return; }
+    if ($('admin-suspend-reason')) { $('admin-suspend-reason').value = ''; }
+    var id = adminTargetId();
+    if (id) { rlsEnsureAdminTarget(id); }
+    renderAdminValues();
+  }
+
+  function saveAdminTarget(ts) {
+    var u = adminTargetUser();
+    if (!u || !ts) { return false; }
+    if (u.id === currentUser) { saveState(); return true; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return false; }
+    u.admin = u.admin || { id: u.id };
+    u.admin.state = ts;
+    rpcCall('maeil_admin_update_target_state', { p_token: token, p_target_id: u.id, p_state: ts }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d || !d.target) {
+        var err = rpcErrorOf(res);
+        if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast(err === 'forbidden' ? '관리 권한이 없어요' : '계정 값을 저장하지 못했어요');
+        delete u.admin;
+        renderAdminValues();
+        return;
+      }
+      u.admin = d.target;
+      if (isAdminAccount()) { renderAdminValues(); }
+    }, function () { showToast('계정 값을 저장하지 못했어요'); });
+    return true;
+  }
+
+  function renderAdminContact() {
+    var owner = isOwnerAccount();
+    if ($('admin-contact-block')) { $('admin-contact-block').hidden = !owner; }
+    if (!owner) {
+      if ($('admin-email-input')) { $('admin-email-input').value = ''; }
+      if ($('admin-phone-input')) { $('admin-phone-input').value = ''; }
+      if ($('admin-owner-pw')) { $('admin-owner-pw').value = ''; }
+      if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '숨김'; }
+      return;
+    }
+    var u = adminTargetUser();
+    if (!u || !u.admin) {
+      if ($('admin-email-input')) { $('admin-email-input').value = ''; }
+      if ($('admin-phone-input')) { $('admin-phone-input').value = ''; }
+      if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '불러오는 중'; }
+      return;
+    }
+    if ($('admin-email-input')) { $('admin-email-input').value = u.admin.email || ''; }
+    if ($('admin-phone-input')) { $('admin-phone-input').value = u.admin.phone ? formatPhone(u.admin.phone) : ''; }
+    if ($('admin-contact-chip')) {
+      $('admin-contact-chip').textContent = (u.admin.email || u.admin.phone) ? '로그인에 쓰는 중' : '없음';
+    }
+  }
+
+  function onAdminContactApply() {
+    if (!requireAdmin()) { return; }
+    if (!isOwnerAccount()) {
+      showToast('이메일·전화번호 변경은 제작자 계정에서만 할 수 있어요');
+      return;
+    }
+    if (adminTargetBlocked()) { return; }
+    var u = adminTargetUser();
+    if (!u || !u.admin) { showToast('계정 정보를 불러오는 중이에요'); return; }
+    var email = normalizeEmail($('admin-email-input') ? $('admin-email-input').value : '');
+    var phone = normalizePhone($('admin-phone-input') ? $('admin-phone-input').value : '');
+    var ownerPw = $('admin-owner-pw') ? String($('admin-owner-pw').value || '') : '';
+    var hadEmail = normalizeEmail(u.admin.email || u.email || '');
+    var hadPhone = normalizePhone(u.admin.phone || u.phone || '');
+    if (!email && !phone && !hadEmail && !hadPhone) { showToast('저장할 이메일이나 전화번호를 입력해 주세요'); return; }
+    if (email === hadEmail && phone === hadPhone) { showToast('바뀐 내용이 없어요'); return; }
+    if (email && !validEmail(email)) { showToast('이메일 형식을 확인해 주세요'); return; }
+    if (phone && !validPhone(phone)) { showToast('전화번호 형식을 확인해 주세요 (예: 010-1234-5678)'); return; }
+    if (!ownerPw) {
+      showToast('제작자 현재 비밀번호를 입력해 주세요');
+      if ($('admin-owner-pw') && $('admin-owner-pw').focus) { $('admin-owner-pw').focus(); }
+      return;
+    }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+    rpcCall('maeil_admin_set_contact', { p_token: token, p_target_id: u.id, p_email: email, p_phone: phone, p_owner_pw: ownerPw }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        var msg = '연락처를 저장하지 못했어요';
+        if (err === 'wrong_owner_password') { msg = '제작자 현재 비밀번호가 맞지 않아요'; }
+        else if (err === 'owner_password_required') { msg = '제작자 현재 비밀번호를 입력해 주세요'; }
+        else if (err === 'forbidden') { msg = '이메일·전화번호 변경은 제작자 계정에서만 할 수 있어요'; }
+        else if (err === 'email_taken') { msg = '이미 다른 계정이 쓰는 이메일이에요'; }
+        else if (err === 'phone_taken') { msg = '이미 다른 계정이 쓰는 전화번호예요'; }
+        else if (err === 'protected_account') { msg = '관리자·수정자 계정은 바꿀 수 없어요'; }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast(msg); return;
+      }
+      u.admin.email = d.email || ''; u.admin.phone = d.phone || '';
+      u.email = d.email || ''; u.phone = d.phone || '';
+      if ($('admin-owner-pw')) { $('admin-owner-pw').value = ''; }
+      if ($('toggle-admin-owner-pw')) { setPwVisible($('toggle-admin-owner-pw'), false); }
+      renderAdminContact(); renderAdminTargetSummary();
+      showToast(u.id + ' 계정의 이메일·전화번호를 저장했어요');
+    }, function () { showToast('연락처를 저장하지 못했어요'); });
+  }
+
+  function onChangeAccountPw() {
+    if (!requireAdmin()) { return; }
+    if (!isOwnerAccount()) { showToast('다른 계정의 비밀번호 변경은 제작자 계정에서만 할 수 있어요'); return; }
+    if (adminTargetBlocked()) { return; }
+    var input = $('admin-account-pw');
+    var v = input ? String(input.value || '') : '';
+    if (!validPw(v)) { showToast('계정 비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'); if (input && input.focus) { input.focus(); } return; }
+    var u = adminTargetUser();
+    if (!u) { return; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+    rpcCall('maeil_admin_change_password', { p_token: token, p_target_id: u.id, p_new_pw: v }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) {
+        var err = rpcErrorOf(res);
+        var msg = '비밀번호를 바꾸지 못했어요';
+        if (err === 'forbidden') { msg = '다른 계정의 비밀번호 변경은 제작자 계정에서만 할 수 있어요'; }
+        else if (err === 'same_password') { msg = '지금 쓰는 비밀번호와 같아요'; }
+        else if (err === 'invalid_pw') { msg = '계정 비밀번호는 ' + MIN_PW_LEN + '~' + MAX_PW_LEN + '자로 정해 주세요'; }
+        else if (err === 'protected_account') { msg = '관리자·수정자 계정은 바꿀 수 없어요'; }
+        else if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); return; }
+        showToast(msg); return;
+      }
+      if (input) { input.value = ''; }
+      if ($('toggle-admin-account-pw')) { setPwVisible($('toggle-admin-account-pw'), false); }
+      showToast(u.id + ' 계정 비밀번호를 바꿨어요 🔑');
+    }, function () { showToast('비밀번호를 바꾸지 못했어요'); });
+  }
+
+  function onAdminSuspend() {
+    if (!requireAdmin()) { return; }
+    if (adminTargetBlocked()) { return; }
+    var u = adminTargetUser();
+    if (!u) { return; }
+    if (isOwnerId(u.id) || u.id === currentUser) { showToast('관리자 본인 계정은 정지할 수 없어요'); return; }
+    if (isSuspendedUser(u)) { showToast('이미 정지된 계정이에요'); return; }
+    var why = trimText($('admin-suspend-reason') ? $('admin-suspend-reason').value : '').slice(0, SUSPEND_REASON_MAX);
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+    rpcCall('maeil_admin_set_suspended', { p_token: token, p_target_id: u.id, p_suspended: true, p_reason: why }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) { var err = rpcErrorOf(res); if (err === 'invalid_session') { rlsExpireSession('세션이 만료됐어요. 다시 로그인해 주세요.'); } else { showToast('계정을 정지하지 못했어요'); } return; }
+      u.suspended = true; u.suspendedAt = Date.now(); if (why) { u.suspendReason = why; } else { delete u.suspendReason; }
+      if (u.admin) { u.admin.suspended = true; u.admin.suspendedAt = u.suspendedAt; u.admin.suspendReason = why; }
+      if ($('admin-suspend-reason')) { $('admin-suspend-reason').value = ''; }
+      persistDb(); renderAdminTargetOptions();
+      if ($('admin-target')) { $('admin-target').value = u.id; }
+      renderAdminValues();
+      showToast(u.id + ' 계정을 정지했어요' + (why ? ' · 사유: ' + why : ''));
+    }, function () { showToast('계정을 정지하지 못했어요'); });
+  }
+
+  function onAdminUnsuspend() {
+    if (!requireAdmin()) { return; }
+    if (adminTargetBlocked()) { return; }
+    var u = adminTargetUser();
+    if (!u) { return; }
+    if (!isSuspendedUser(u)) { showToast('정지된 계정이 아니에요'); return; }
+    var token = authToken();
+    if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+    rpcCall('maeil_admin_set_suspended', { p_token: token, p_target_id: u.id, p_suspended: false, p_reason: '' }).then(function (res) {
+      var d = rpcOkData(res);
+      if (!d) { showToast('정지를 풀지 못했어요'); return; }
+      u.suspended = false; delete u.suspendedAt; delete u.suspendReason;
+      if (u.admin) { u.admin.suspended = false; delete u.admin.suspendedAt; delete u.admin.suspendReason; }
+      persistDb(); renderAdminTargetOptions();
+      if ($('admin-target')) { $('admin-target').value = u.id; }
+      renderAdminValues();
+      showToast(u.id + ' 계정의 정지를 풀었어요. 이제 로그인할 수 있어요');
+    }, function () { showToast('정지를 풀지 못했어요'); });
+  }
+
+  function onAdminDeleteTarget() {
+    if (!requireAdmin()) { return; }
+    if (adminTargetBlocked()) { return; }
+    var u = adminTargetUser();
+    if (!u) { return; }
+    if (isProtectedAccountId(u.id)) { showToast('관리자·수정자 계정은 삭제할 수 없어요'); return; }
+    if (u.id === currentUser) { showToast('지금 로그인한 계정은 여기서 지울 수 없어요'); return; }
+    var name = (u.state && u.state.me && u.state.me.name) ? u.state.me.name : u.id;
+    askConfirm('계정을 삭제할까요?', name + '(' + u.id + ') 계정과 그 계정의 출석·포인트·공부·친구 기록을 모두 지워요. 되돌릴 수는 없어요.', function () {
+      if (!requireAdmin()) { return; }
+      var token = authToken();
+      if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+      rpcCall('maeil_admin_delete_target', { p_token: token, p_target_id: u.id }).then(function (res) {
+        var d = rpcOkData(res);
+        if (!d) { showToast('계정을 삭제하지 못했어요'); return; }
+        if (db.users[u.id]) { delete db.users[u.id]; }
+        pruneFriends(); persistDb();
+        renderAdminTargetOptions(); applyAdminUI(); renderFriends(); renderRank();
+        showToast(name + ' 계정을 삭제했어요');
+      }, function () { showToast('계정을 삭제하지 못했어요'); });
+    });
+  }
+
+  function onAdminPurge() {
+    if (!requireOwner()) { return; }
+    var ids = adminPurgeTargets(), i;
+    if (!ids.length) { showToast('정리할 다른 계정이 없어요'); renderAdminPurgeCount(); return; }
+    askConfirm('제작자 외 계정을 모두 정리할까요?', '제작자 계정을 뺀 ' + ids.length + '개 계정과 그 기록을 모두 지워요. 되돌릴 수는 없어요.', function () {
+      if (!requireOwner()) { return; }
+      var token = authToken();
+      if (!token || cloudOff()) { showToast('지금은 서버에 연결할 수 없어요'); return; }
+      rpcCall('maeil_admin_purge_except_owner', { p_token: token }).then(function (res) {
+        var d = rpcOkData(res);
+        if (!d) { showToast('계정을 정리하지 못했어요'); return; }
+        var j, id;
+        for (j = 0; j < ids.length; j++) {
+          id = ids[j];
+          if (!db.users[id] || resolveAccountId(id) === OWNER_ACCOUNT || isProtectedAccountId(id) || id === currentUser) { continue; }
+          delete db.users[id];
+        }
+        pruneFriends(); persistDb(); cloudPullNow(); applyAdminUI(); renderFriends(); renderRank(); renderProfile();
+        showToast(num(d.deleted, ids.length) + '개 계정을 정리했어요');
+      }, function () { showToast('계정을 정리하지 못했어요'); });
+    });
+  }
+
+  function clearAdminInputs() {
+    var ids = ['admin-points-set', 'admin-streak-input', 'admin-longest-input', 'admin-account-pw', 'admin-email-input', 'admin-phone-input', 'admin-owner-pw', 'admin-suspend-reason'], i;
+    for (i = 0; i < ids.length; i++) { if ($(ids[i])) { $(ids[i]).value = ''; } }
+    if ($('admin-points-amount')) { $('admin-points-amount').value = '100'; }
+    if ($('admin-contact-chip')) { $('admin-contact-chip').textContent = '숨김'; }
+  }
+
+  function applyAdminUI() {
+    var admin = isAdminAccount();
+    var owner = isOwnerAccount();
+    var editor = isEditorId(currentUser);
+    if ($('admin-card')) { $('admin-card').hidden = !admin; }
+    if ($('creator-panel')) { $('creator-panel').hidden = !admin; }
+    if ($('owner-boost-block')) { $('owner-boost-block').hidden = !owner; }
+    if ($('admin-purge-block')) { $('admin-purge-block').hidden = !owner; }
+    if ($('bank-quick-inf')) { $('bank-quick-inf').hidden = !bankInfAllowed(); }
+    if ($('withdraw-zone')) { $('withdraw-zone').hidden = owner || editor; }
+    if ($('creator-state-chip')) {
+      $('creator-state-chip').textContent = owner ? '관리자 전용' : (editor ? '수정자 권한' : '숨김');
+      $('creator-state-chip').classList.toggle('on', admin);
+    }
+    /* 위험 1: 수정자에게는 이메일·전화번호 편집과 다른 계정 비밀번호 변경 칸을 아예 보여 주지 않는다. */
+    if ($('admin-contact-block')) { $('admin-contact-block').hidden = !(admin && owner); }
+    if ($('admin-account-pw-block')) { $('admin-account-pw-block').hidden = !(admin && owner); }
+    if (!admin) { clearAdminInputs(); clearAdminTargetUI(); }
+    else {
+      renderAdminTargetOptions();
+      renderAdminValues();
+      if (!owner) {
+        var offIds = ['admin-email-input', 'admin-phone-input', 'btn-admin-contact-apply', 'admin-owner-pw',
+          'admin-account-pw', 'toggle-admin-account-pw', 'btn-account-pw-change'];
+        for (var oi = 0; oi < offIds.length; oi++) { if ($(offIds[oi])) { $(offIds[oi]).disabled = true; } }
+      }
+    }
+    renderAdminPurgeCount();
+    refreshCfgUI();
+    applyOwnerBoostUI();
+  }
+
+  /* ---------------- 오프라인 로컬 로그인 보조 ---------------- */
+  function loginAs(id) {
+    id = resolveAccountId(id);
+    var user = db.users[id];
+    if (!user) { return false; }
+    if (isSuspendedUser(user)) { return false; }
+    currentUser = id;
+    db.session = id;
+    db.manualLogout = false;
+    state = user.state = normalizeState(user.state, todayISO());
+    if (isOwnerId(id)) { ensureOwnerBoost(state); }
+    quizSession = null;
+    profileDirty = false;
+    calView = currentMonth();
+    lastDay = todayISO();
+    state.lastOpen = lastDay;
+    persistDb();
+    maintainShields();
+    clearAuthForms();
+    hideAuth();
+    renderAvatarGrids();
+    renderAll();
+    setFriendView('list');
+    switchTab('checkin');
+    applyAdminUI();
+    startTimerLoop();
+    timerTargetHit = timerReached();
+    saveState();
+  }
+
+  /* ---------------- 간편 로그인은 RPC 인증 없이 쓰지 않는다 ---------------- */
+  function doSocialContinue() {
+    socialError('간편 로그인은 지금 쓸 수 없어요. 아이디·비밀번호로 로그인해 주세요.');
   }
 
   if (document.readyState === 'loading') {
