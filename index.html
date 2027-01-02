@@ -2002,7 +2002,7 @@
           <div><dt>친구 대화</dt><dd>친구 카드의 💬 대화를 누르면 그 친구와 1:1 대화를 나눠요. 보낸 메시지는 공용 서버에 저장돼 다른 기기에서도 이어지고, 대화방이 열려 있는 동안 2.5초마다 새 메시지를 확인해요</dd></div>
           <div><dt>상점</dt><dd>포인트로 특별 아바타·칭호·테마를 사서 장착하고, 출석 보호권으로 하루 결석을 막을 수 있어요</dd></div>
           <div><dt>포인트 입출금</dt><dd>프로필의 🏦 포인트 입출금에서 내 포인트를 금고에 넣거나 금고에서 빼고, 수락된 친구에게 보낼 수 있어요. 제작자는 친구에게 ∞(무한) 포인트도 보낼 수 있고, ∞를 받은 친구는 잔액 걱정 없이 상점에서 쓰거나 금고에 넣고 다시 보낼 수 있어요. 10¹⁰⁰·1e100·긴 정수 같은 큰 숫자도 정확하게 계산하고, 피클 계정은 회원 탈퇴·삭제에서 보호돼요</dd></div>
-          <div><dt>계정 관리</dt><dd>계정은 아이디·비밀번호로 로그인해요. 관리자(제작자·수정자) 계정은 다른 계정 조정·정지·정지 해제와 탭 설정을 쓸 수 있고, 조정·삭제와 회원 탈퇴 대상에서 빠져 있어요</dd></div>
+          <div><dt>계정 관리</dt><dd>계정은 아이디·비밀번호로 로그인해요</dd></div>
           <div><dt>계정 찾기</dt><dd>로그인 화면의 아이디 찾기·비밀번호 찾기에서 계정에 등록한 이메일로 6자리 인증번호를 받아 확인한 뒤 아이디를 보거나 새 비밀번호(4~20자)를 정할 수 있어요. 정지된 계정은 로그인과 비밀번호 변경을 할 수 없어요</dd></div>
           <div><dt>백업·복원</dt><dd>프로필·관리자 패널·로그인 화면의 ‘데이터 백업·복원’에서 이 기기 데이터를 JSON으로 복사·저장하거나, 백업 파일·붙여넣은 JSON으로 되돌릴 수 있어요</dd></div>
           <div><dt>퀘스트</dt><dd>홈의 오늘의 퀘스트·주간 미션을 완료하고 보상을 받아요. 퀴즈는 3문제 이상 맞혀야 퀘스트로 인정되고, 정답률에 따라 XP 보너스(5/5 ×2 · 4/5 +50%)가 붙어요</dd></div>
@@ -2404,9 +2404,9 @@
   var PTS_MAX_DIGITS = 1001;          /* 포인트 최댓값: 10의 1000제곱 */
   var BANK_LOG_MAX = 30;              /* 입출금 내역 최근 30건 */
   var BANK_TYPES = ['deposit', 'withdraw', 'send', 'receive'];
-  /* 주인(관리자) 계정은 저장 키 'geonho' 하나로 통합한다.
-     로그인 화면의 기본 아이디와 연동 연락처 어느 것으로든 같은 계정(geonho)으로 들어간다. */
-  var OWNER_ACCOUNT = 'geonho';
+  /* 주인(관리자) 계정은 저장 키 'production人' 하나로 통합한다.
+     로그인 화면의 기본 아이디와 연동 연락처 어느 것으로든 같은 계정(production人)으로 들어간다. */
+  var OWNER_ACCOUNT = 'production人';
   /* v1.9.8: 주인 계정의 기본 표시 이름. 1.9.7 까지는 '건호'였고, 저장돼 있던 옛 이름은 한 번만 '제작자'로 바꾼다. */
   var OWNER_NAME = '제작자';
   var OWNER_NAME_LEGACY = '건호';
@@ -2414,7 +2414,7 @@
      날짜마다 checkins 키를 만들지 않고 날짜 범위로 판단해 저장 크기와 렌더링을 가볍게 둔다. */
   var OWNER_SINCE_KEY = '1948-08-15';
   /* v1.0.1 보안: 개인 이메일·전화번호·기본 비밀번호를 소스에 적어 두지 않는다.
-     주인 계정(geonho)의 연동 이메일·전화번호는 계정 row 에 저장된 값으로만 찾는다. */
+     주인 계정(production人)의 연동 이메일·전화번호는 계정 row 에 저장된 값으로만 찾는다. */
   var DEFAULT_USER_ID = '';
   var DEFAULT_USER_PW = '';
   var DEFAULT_PHONE = '';
@@ -3879,6 +3879,8 @@
   /* 아이디는 한글·영문·숫자·_·-·. 로 된 2~40자, 또는 이메일 주소도 쓸 수 있다. */
   function validUserId(id) {
     var s = String(id === undefined || id === null ? '' : id);
+    /* 주인(제작자) 계정 아이디는 아래 규칙과 상관없이 항상 허용한다. 다른 계정의 한자 아이디는 계속 막는다. */
+    if (s === OWNER_ACCOUNT || normalizeUserId(s) === OWNER_ACCOUNT) { return true; }
     if (!/^[가-힣a-z0-9_.@-]{2,40}$/.test(s)) { return false; }
     var at = s.indexOf('@');
     if (at < 0) { return true; }
@@ -3935,7 +3937,7 @@
     return s;
   }
 
-  /* 저장 키로 통합된 계정 아이디. 연동 이메일은 대소문자와 상관없이 geonho 로 간다. */
+  /* 저장 키로 통합된 계정 아이디. 연동 이메일은 대소문자와 상관없이 production人 로 간다. */
   function resolveAccountId(raw) {
     var id = normalizeUserId(raw);
     if (DEFAULT_USER_ID && id === DEFAULT_USER_ID) { return OWNER_ACCOUNT; }
@@ -4445,7 +4447,7 @@
 
   /* ---------------- 비밀번호 찾기·재설정 화면 ---------------- */
   /* 본인 확인 값이 계정의 등록 정보와 맞는지 본다.
-     관리자 계정(geonho)은 연동된 이메일·전화번호만 인정하고 이름으로는 통과하지 않는다. */
+     관리자 계정(production人)은 연동된 이메일·전화번호만 인정하고 이름으로는 통과하지 않는다. */
   function resetInfoMatches(u, raw) {
     if (!u) { return false; }
     var v = trimText(raw);
@@ -4803,7 +4805,7 @@
   }
 
   /* v1.x(단일 사용자) 데이터도 기본 계정으로 승계한다.
-     v1.9.0: 연동 이메일 계정과 geonho 는 저장 키 geonho 하나로 합치고, 세션도 geonho 로 바꾼다. */
+     v1.9.0: 연동 이메일 계정과 production人 는 저장 키 production人 하나로 합치고, 세션도 production人 로 바꾼다. */
   function normalizeDb(raw) {
     var out = { v: 2, users: {}, session: '' };
     var today = todayISO();
@@ -4831,7 +4833,7 @@
           suspendReason: u.suspendReason
         });
         rec.createdAt = num(u.createdAt, rec.createdAt);
-        /* 같은 키로 모이는 계정(연동 이메일 ↔ geonho)은 기록을 잃지 않게 합친다. */
+        /* 같은 키로 모이는 계정(연동 이메일 ↔ production人)은 기록을 잃지 않게 합친다. */
         out.users[id] = out.users[id] ? mergeUserRecord(out.users[id], rec, today) : rec;
       }
       if (typeof raw.session === 'string') {
@@ -4848,6 +4850,17 @@
     } else if (!out.users[OWNER_ACCOUNT] && raw && raw.ownerSeeded !== true) {
       /* 관리자 계정이 아직 없으면 v1.7.0 처럼 처음 상태로 한 번 마련해 둔다. */
       out.users[OWNER_ACCOUNT] = makeUser(OWNER_ACCOUNT, '', defaultState(today));
+    }
+    /* 제작자 전용 고정 무한(∞) 표시를 가진 다른 계정은 예전 제작자 계정의 사본이므로 버린다(다시 올리지 않는다). */
+    for (k in out.users) {
+      if (!hasOwn(out.users, k) || k === OWNER_ACCOUNT) { continue; }
+      u = out.users[k];
+      if (u && u.state && u.state.boost && u.state.boost.infinite === true) { delete out.users[k]; }
+    }
+    if (out.session && !hasOwn(out.users, out.session)) { out.session = ''; }
+    if (!keyCount(out.users)) {
+      out.users[OWNER_ACCOUNT] = makeUser(OWNER_ACCOUNT, '', defaultState(today));
+      out.session = '';
     }
     /* 주인 계정에는 이메일·전화번호 기본 연동을 채우고, 전체 무한(∞) 기본값을 맞춘다. */
     if (out.users[OWNER_ACCOUNT]) {
@@ -5162,6 +5175,9 @@
     rec.createdAt = num(data.createdAt, rec.createdAt);
     if (id === OWNER_ACCOUNT) {
       rec.state = ensureOwnerBoost(normalizeState(rec.state, today));
+    } else if (rec.state && rec.state.boost && rec.state.boost.infinite === true) {
+      /* 제작자 전용 고정 무한(∞) 표시가 다른 계정 row 에 있으면 제작자 계정의 사본이므로 계정으로 읽지 않는다. */
+      return null;
     }
     return rec;
   }
@@ -5264,6 +5280,7 @@
     for (k in db.users) {
       if (!hasOwn(db.users, k) || seen[k] || cloudState.queue[k]) { continue; }
       if (k === OWNER_ACCOUNT) { if (ownerRecordHasContent(db.users[k])) { cloudQueue(k, 'push'); } continue; }
+      if (db.users[k] && db.users[k].state && db.users[k].state.boost && db.users[k].state.boost.infinite === true) { delete db.users[k]; changed = true; continue; }
       if (num(db.pushedAt[k], 0) > 0) { gone.push(k); }
       else { cloudQueue(k, 'push'); }
     }
@@ -5495,7 +5512,7 @@
     showAuthError('signup', '');
   }
 
-  /* 관리자(owner) 계정인지 확인한다. 저장 키는 geonho 하나이고, 연동 이메일도 같은 계정으로 본다. */
+  /* 관리자(owner) 계정인지 확인한다. 저장 키는 production人 하나이고, 연동 이메일도 같은 계정으로 본다. */
   function isOwnerId(id) {
     return resolveAccountId(id) === OWNER_ACCOUNT;
   }
@@ -5505,13 +5522,13 @@
     return resolveAccountId(id) === EDITOR_ACCOUNT;
   }
 
-  /* 관리 도구(관리 카드)를 쓸 수 있는 계정: 제작자(geonho) + 수정자(pickle-jjang).
+  /* 관리 도구(관리 카드)를 쓸 수 있는 계정: 제작자(production人) + 수정자(pickle-jjang).
      무한(∞)·1948년 출석·배지 전체 달성 같은 제작자 전용 설정은 이 함수가 아니라 isOwnerId 로 가른다. */
   function isPrivilegedId(id) {
     return isOwnerId(id) || isEditorId(id);
   }
 
-  /* v2.3.7: 제작자(geonho)와 수정자(pickle-jjang) 계정은 회원 탈퇴·삭제에서 보호한다. */
+  /* v2.3.7: 제작자(production人)와 수정자(pickle-jjang) 계정은 회원 탈퇴·삭제에서 보호한다. */
   function isProtectedAccountId(id) {
     return isOwnerId(id) || isEditorId(id);
   }
@@ -5598,6 +5615,11 @@
     var name = trimText($('signup-name') ? $('signup-name').value : '').slice(0, 12);
     var email = normalizeEmail($('signup-email') ? $('signup-email').value : '');
     var phone = normalizePhone($('signup-phone') ? $('signup-phone').value : '');
+    /* 주인(제작자) 계정 아이디는 대소문자와 상관없이 누구도 새로 가입할 수 없다. */
+    if (id === OWNER_ACCOUNT) {
+      showAuthError('signup', '이미 쓰고 있는 아이디예요');
+      return;
+    }
     if (!validUserId(id)) {
       showAuthError('signup', '아이디는 2~40자의 한글·영문·숫자·_ 또는 이메일로 정해 주세요');
       return;
@@ -5786,7 +5808,7 @@
       if (byPhone && (byPhone !== OWNER_ACCOUNT || p.key === 'google')) { existing = byPhone; }
     }
     if (!existing && p.key === 'google') {
-      /* 아이디가 geonho 이거나, 위에서 계정 row 에 저장된 이메일·전화번호로 주인 계정을 찾았을 때만 geonho 로 들어간다. */
+      /* 아이디가 production人 이거나, 위에서 계정 row 에 저장된 이메일·전화번호로 주인 계정을 찾았을 때만 production人 로 들어간다. */
       var ownerHit = (resolveAccountId(handle) === OWNER_ACCOUNT);
       if (ownerHit) {
         if (!db.users[OWNER_ACCOUNT]) {
@@ -10583,7 +10605,7 @@
   }
 
   /* 프로필 탭 · 회원 탈퇴: 이 계정과 기록을 localStorage에서 지우고 로그인 화면으로 돌아간다.
-     관리자 본인 계정(geonho)은 탈퇴할 수 없다. 일반 계정은 지금까지와 같다. */
+     관리자 본인 계정(production人)은 탈퇴할 수 없다. 일반 계정은 지금까지와 같다. */
   function deleteAccount() {
     if (isOwnerAccount() || isProtectedAccountId(currentUser)) {
       if ($('withdraw-zone')) { $('withdraw-zone').hidden = true; }
@@ -10624,7 +10646,7 @@
   }
 
   /* ---------------- 관리(관리자 계정 전용) ---------------- */
-  /* 관리 도구는 관리자 계정(geonho)으로 로그인했을 때만 열린다. 다른 계정에는 카드 자체를 숨긴다. */
+  /* 관리 도구는 관리자 계정(production人)으로 로그인했을 때만 열린다. 다른 계정에는 카드 자체를 숨긴다. */
   function isOwnerAccount() {
     return !!db && !!db.users && isOwnerId(currentUser) && db.session === currentUser && !!db.users[currentUser];
   }
@@ -10636,7 +10658,7 @@
   }
 
   /* v2.2.1: 관리 카드(다른 계정 조정·정지/해제·이메일·비밀번호·앱 이름·탭 구성·보상 규칙)는
-     제작자(geonho)와 수정자(pickle-jjang) 모두 쓸 수 있다. */
+     제작자(production人)와 수정자(pickle-jjang) 모두 쓸 수 있다. */
   function isAdminAccount() {
     return !!db && !!db.users && isPrivilegedId(currentUser) && db.session === currentUser && !!db.users[currentUser];
   }
@@ -10647,7 +10669,7 @@
     return false;
   }
 
-  /* 조정 대상 계정: 관리 카드의 선택 상자에서 고른 다른 사람 계정. 관리자 본인(geonho)은 대상이 될 수 없다. */
+  /* 조정 대상 계정: 관리 카드의 선택 상자에서 고른 다른 사람 계정. 관리자 본인(production人)은 대상이 될 수 없다. */
   function adminTargetId() {
     var sel = $('admin-target');
     var id = sel ? String(sel.value || '') : '';
@@ -10720,7 +10742,7 @@
     var ids = [], k, i, u, opt, name, label;
     for (k in db.users) {
       if (!hasOwn(db.users, k)) { continue; }
-      /* v1.0.0: 제작자(geonho)와 수정자(pickle-jjang) 계정은 계정 관리 목록에 아예 넣지 않는다 */
+      /* v1.0.0: 제작자(production人)와 수정자(pickle-jjang) 계정은 계정 관리 목록에 아예 넣지 않는다 */
       if (isProtectedAccountId(k) || isPrivilegedId(k) || k === currentUser) { continue; }
       ids.push(k);
     }
@@ -10916,7 +10938,7 @@
   }
 
   function applyAdminUI() {
-    /* v2.2.1: 관리 카드는 제작자(geonho)와 수정자(pickle-jjang) 모두에게 열린다.
+    /* v2.2.1: 관리 카드는 제작자(production人)와 수정자(pickle-jjang) 모두에게 열린다.
        제작자 전용 묶음(내 계정 ∞ 수치 설정, 제작자 외 계정 일괄 정리)은 제작자에게만 보인다. */
     var admin = isAdminAccount();
     var owner = isOwnerAccount();
